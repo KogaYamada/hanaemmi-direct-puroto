@@ -288,9 +288,12 @@ export const candidates: Candidate[] = [
 ]
 
 export function getAnonymousName(candidate: Candidate): string {
-    const lastInitial = candidate.lastNameKana.charAt(0).toUpperCase()
-    const firstInitial = candidate.firstNameKana.charAt(0).toUpperCase()
-    return `${lastInitial}.${firstInitial} さん`
+    const initial = candidate.lastNameKana.charAt(0).toUpperCase()
+    return `${initial} さん`
+}
+
+export function getAnonymousInitial(candidate: Candidate): string {
+    return candidate.lastNameKana.charAt(0).toUpperCase()
 }
 
 export function getAnonymousLocation(candidate: Candidate): string {
@@ -299,4 +302,12 @@ export function getAnonymousLocation(candidate: Candidate): string {
 
 export function anonymizeCompanyName(content: string): string {
     return content.replace(/株式会社[○△□A-Za-z]+/g, '株式会社○○○')
+}
+
+export function anonymizeStaffComment(comment: string, candidate: Candidate): string {
+    // Replace candidate's full name with "この方" or similar
+    let anonymized = comment
+        .replace(new RegExp(candidate.lastName + 'さん', 'g'), 'この方')
+        .replace(new RegExp(candidate.lastName, 'g'), 'ご本人')
+    return anonymized
 }

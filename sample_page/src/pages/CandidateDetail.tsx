@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { candidates, getAnonymousName, getAnonymousLocation, anonymizeCompanyName, type Candidate } from '@/data/candidates'
+import { candidates, getAnonymousName, getAnonymousLocation, anonymizeCompanyName, anonymizeStaffComment, type Candidate } from '@/data/candidates'
 
 export default function CandidateDetail() {
     const { id } = useParams<{ id: string }>()
@@ -426,13 +426,12 @@ export default function CandidateDetail() {
                             </CardHeader>
                             <CardContent>
                                 <blockquote className="border-l-4 border-purple-500 pl-4 italic text-slate-700 dark:text-slate-300">
-                                    {candidate.staffComment.split('\n\n').map((paragraph, i) => (
+                                    {anonymizeStaffComment(candidate.staffComment, candidate).split('\n\n').map((paragraph, i) => (
                                         <p key={i} className="mb-4">{paragraph}</p>
                                     ))}
                                 </blockquote>
                                 <div className="mt-4 text-right text-sm text-slate-500">
-                                    {candidate.facilityName}<br />
-                                    {candidate.staffTitle} {candidate.staffName}
+                                    就労継続支援事業所担当者
                                 </div>
                             </CardContent>
                         </Card>
