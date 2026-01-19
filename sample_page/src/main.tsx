@@ -1,10 +1,17 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
-import App from './App.tsx'
+import CandidateList from './pages/CandidateList'
+import CandidateDetail from './pages/CandidateDetail'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<CandidateList />} />
+        <Route path="/candidate/:id" element={<CandidateDetail />} />
+      </Routes>
+    </BrowserRouter>
   </StrictMode>,
 )
