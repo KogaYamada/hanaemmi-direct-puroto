@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { candidates, getAnonymousName, getAnonymousLocation, anonymizeCompanyName, anonymizeStaffComment, type Candidate } from '@/data/candidates'
+import { candidates, getAnonymousName, getAnonymousInitial, getAnonymousLocation, anonymizeCompanyName, anonymizeStaffComment, type Candidate } from '@/data/candidates'
 
 export default function CandidateDetail() {
     const { id } = useParams<{ id: string }>()
@@ -27,7 +27,7 @@ export default function CandidateDetail() {
     }
 
     const anonymousName = getAnonymousName(candidate)
-    const initial = candidate.lastNameKana.charAt(0).toUpperCase()
+    const initial = getAnonymousInitial(candidate)
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
