@@ -17,8 +17,8 @@ export interface Candidate {
     desiredWage: string
     commute: string
     attendanceRate: number
-    avgWorkHours: number
-    skills: { name: string; category: string; months: number; level: number }[]
+    avgWorkHours?: number
+    skills?: { name: string; category: string; months: number; level: number }[]
     strengths: string[]
     weaknesses: string[]
     challenges: string[]

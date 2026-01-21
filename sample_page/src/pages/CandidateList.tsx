@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { candidates, getAnonymousName, getAnonymousLocation } from '@/data/candidates'
+import { MapPin, Briefcase, FileText, User } from 'lucide-react'
 
 export default function CandidateList() {
     return (
@@ -30,108 +30,126 @@ export default function CandidateList() {
 
             <main className="max-w-6xl mx-auto px-6 py-8">
                 {/* Info Banner */}
-                <div className="mb-8 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
-                    <p className="text-sm text-blue-800 dark:text-blue-200">
-                        👋 求職者のプライバシー保護のため、氏名・詳細住所は応募後に開示されます。
+                <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
+                    <p className="text-sm text-blue-800 dark:text-blue-200 flex items-center gap-2">
+                        <span className="text-lg">👋</span>
+                        求職者のプライバシー保護のため、氏名・詳細住所は応募後に開示されます。
                     </p>
                 </div>
 
-                {/* Candidate Cards */}
+                {/* Candidate Cards Grid */}
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {candidates.map((candidate) => (
-                        <Card key={candidate.id} className="border-0 shadow-lg hover:shadow-xl transition-shadow overflow-hidden group">
-                            <CardHeader className="bg-gradient-to-r from-slate-100 to-slate-50 dark:from-slate-800 dark:to-slate-700 pb-3">
-                                <div className="flex justify-between items-start">
-                                    <div>
-                                        <CardTitle className="text-lg text-slate-900 dark:text-white">
-                                            {getAnonymousName(candidate)}
-                                        </CardTitle>
-                                        <p className="text-sm text-slate-500 mt-1">
-                                            {candidate.age}歳 / {candidate.gender}
-                                        </p>
-                                    </div>
-                                    <Badge className="text-xs" variant="outline">
-                                        {candidate.id}
-                                    </Badge>
+                        <Card key={candidate.id} className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 group overflow-hidden flex flex-col">
+                            {/* Card Header: Low/Mid Priority Info */}
+                            <div className="px-5 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700/50 flex justify-between items-center">
+                                <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                    <User className="w-4 h-4 text-slate-400" />
+                                    <span className="font-bold text-lg">{getAnonymousName(candidate)}</span>
+                                    <span className="text-xs text-slate-400 ml-1">
+                                        ({candidate.age}歳 / {candidate.gender})
+                                    </span>
                                 </div>
-                            </CardHeader>
-                            <CardContent className="p-4 space-y-4">
-                                {/* Location & Disability */}
+                                <span className="text-[10px] text-slate-300 dark:text-slate-600 font-mono">
+                                    {candidate.id}
+                                </span>
+                            </div>
+
+                            <CardContent className="p-5 space-y-5 flex-1 flex flex-col">
+                                {/* High Priority: Disability Type & Location */}
                                 <div className="space-y-2">
-                                    <div className="flex items-center gap-2 text-sm">
-                                        <span className="text-slate-400">📍</span>
-                                        <span className="text-slate-600 dark:text-slate-300">{getAnonymousLocation(candidate)}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-sm">
-                                        <span className="text-slate-400">🏥</span>
-                                        <Badge className="bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 text-xs">
+                                    <div className="flex justify-between items-start">
+                                        <Badge className={`text-sm px-3 py-1 ${candidate.disabilityType === '精神障害' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-200 hover:bg-purple-200' :
+                                                candidate.disabilityType === '発達障害' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-200 hover:bg-amber-200' :
+                                                    'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-200 hover:bg-emerald-200'
+                                            }`}>
                                             {candidate.disabilityType}
                                         </Badge>
+                                        <div className="flex items-center gap-1 text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full dark:bg-emerald-900/20">
+                                            <span>出勤率</span>
+                                            <span className="font-bold text-lg">{candidate.attendanceRate}%</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
+                                        <MapPin className="w-4 h-4 text-slate-400" />
+                                        {getAnonymousLocation(candidate)}
                                     </div>
                                 </div>
 
-                                {/* Desired Jobs */}
+                                {/* High Priority: Desired Jobs */}
                                 <div>
-                                    <p className="text-xs text-slate-500 mb-2">希望業務</p>
-                                    <div className="flex flex-wrap gap-1">
+                                    <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
+                                        <Briefcase className="w-3 h-3" /> 希望業務
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5">
                                         {candidate.desiredJobs.slice(0, 3).map((job, i) => (
-                                            <Badge key={i} variant="secondary" className="text-xs bg-slate-100 dark:bg-slate-700">
+                                            <Badge key={i} variant="secondary" className="font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200">
                                                 {job}
                                             </Badge>
                                         ))}
                                     </div>
                                 </div>
 
-                                {/* Stats */}
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-center">
-                                        <div className="text-lg font-bold text-emerald-600">{candidate.attendanceRate}%</div>
-                                        <div className="text-xs text-slate-500">出勤率</div>
-                                    </div>
-                                    <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-center">
-                                        <div className="text-lg font-bold text-blue-600">{candidate.avgWorkHours}h</div>
-                                        <div className="text-xs text-slate-500">平均/日</div>
-                                    </div>
-                                </div>
+                                {/* Option: Work Hours & Skills */}
+                                {(candidate.avgWorkHours || (candidate.skills && candidate.skills.length > 0)) && (
+                                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                                        {/* Work Hours (Option) */}
+                                        {candidate.avgWorkHours && (
+                                            <div className="flex justify-between items-center text-sm">
+                                                <span className="text-slate-500 text-xs">平均作業時間/日</span>
+                                                <span className="font-semibold text-slate-700 dark:text-slate-200">{candidate.avgWorkHours}h</span>
+                                            </div>
+                                        )}
 
-                                {/* Top Skills */}
-                                <div>
-                                    <p className="text-xs text-slate-500 mb-2">主なスキル</p>
-                                    <div className="space-y-2">
-                                        {candidate.skills.slice(0, 2).map((skill, i) => (
-                                            <div key={i} className="flex items-center gap-2">
-                                                <span className="text-xs text-slate-600 dark:text-slate-300 flex-1 truncate">{skill.name}</span>
-                                                <div className="flex gap-0.5">
-                                                    {Array.from({ length: 5 }).map((_, j) => (
-                                                        <span key={j} className={j < skill.level ? 'text-yellow-500' : 'text-slate-200'}>★</span>
+                                        {/* Skills (Option) */}
+                                        {candidate.skills && candidate.skills.length > 0 && (
+                                            <div>
+                                                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
+                                                    <FileText className="w-3 h-3" /> 主なスキル
+                                                </p>
+                                                <div className="space-y-1.5">
+                                                    {candidate.skills.slice(0, 2).map((skill, i) => (
+                                                        <div key={i} className="flex justify-between items-center text-xs">
+                                                            <span className="text-slate-600 dark:text-slate-300 truncate pr-2 max-w-[140px]">{skill.name}</span>
+                                                            <div className="flex gap-0.5" aria-label={`Skill level ${skill.level} out of 5`}>
+                                                                {Array.from({ length: 5 }).map((_, j) => (
+                                                                    <div key={j} className={`w-1.5 h-1.5 rounded-full ${j < skill.level ? 'bg-indigo-400' : 'bg-slate-200 dark:bg-slate-700'}`} />
+                                                                ))}
+                                                            </div>
+                                                        </div>
                                                     ))}
                                                 </div>
                                             </div>
-                                        ))}
+                                        )}
                                     </div>
-                                </div>
+                                )}
 
-                                {/* Action Button */}
-                                <Link to={`/candidate/${candidate.id}`}>
-                                    <Button className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white group-hover:shadow-lg transition-all">
-                                        詳細を見る
-                                    </Button>
-                                </Link>
+                                <div className="mt-auto pt-4">
+                                    <Link to={`/candidate/${candidate.id}`}>
+                                        <Button className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md hover:shadow-lg transition-all group-hover:translate-y-[-2px]">
+                                            詳細を見る
+                                        </Button>
+                                    </Link>
+                                </div>
                             </CardContent>
                         </Card>
                     ))}
                 </div>
 
-                {/* CTA */}
-                <Card className="mt-8 border-0 shadow-lg bg-gradient-to-r from-slate-800 to-slate-900 text-white overflow-hidden">
-                    <CardContent className="p-8 text-center">
-                        <h3 className="text-xl font-bold mb-2">求人を掲載しませんか？</h3>
-                        <p className="text-slate-300 mb-4">障害者雇用に積極的な企業様を募集しています</p>
-                        <Button variant="outline" className="border-white text-white hover:bg-white hover:text-slate-900">
-                            お問い合わせ
-                        </Button>
-                    </CardContent>
-                </Card>
+                {/* CTA Layout */}
+                <div className="mt-12">
+                    <Card className="border-0 shadow-xl bg-gradient-to-br from-slate-800 to-slate-900 text-white overflow-hidden relative">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none"></div>
+                        <CardContent className="p-10 text-center relative z-10">
+                            <h3 className="text-2xl font-bold mb-3">求人を掲載しませんか？</h3>
+                            <p className="text-slate-300 mb-6 text-lg">障害者雇用に積極的な企業様を募集しています</p>
+                            <Button size="lg" variant="outline" className="border-white/50 text-white hover:bg-white hover:text-slate-900 px-8">
+                                お問い合わせ
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
             </main>
         </div>
     )
