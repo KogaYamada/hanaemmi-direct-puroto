@@ -1,0 +1,16 @@
+{
+    "name": "rakuco-direct",
+    "private": true,
+    "version": "1.0.0",
+    "workspaces": [
+        "packages/*",
+        "apps/*"
+    ],
+    "scripts": {
+        "dev:recruiter": "npm run dev -w apps/recruiter",
+        "dev:facility": "npm run dev -w apps/facility-portal",
+        "dev": "npm run dev:recruiter & npm run dev:facility",
+        "build": "npm run build -ws",
+        "lint": "npm run lint -ws"
+    }
+}
