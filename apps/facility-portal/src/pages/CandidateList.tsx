@@ -20,8 +20,10 @@ import {
     SelectValue,
 } from '@/components/ui/select'
 import { candidates } from '@/data/candidates'
-import { Search, Eye, Edit, ToggleLeft, ToggleRight, Users, Mail, Handshake, Clock, CheckCircle2 } from 'lucide-react'
+import { Search, Eye, Edit, ToggleLeft, ToggleRight, Users, Mail, Handshake, Clock, CheckCircle2, Download } from 'lucide-react'
 import { toast } from 'sonner'
+import RakucoImportModal from '@/components/RakucoImportModal'
+import type { RakucoUser } from '@/data/rakucoMock'
 
 // 求職者ステータスの型
 type CandidateStatus = '登録中' | 'スカウト受信' | '面談調整中' | '採用決定'
@@ -57,6 +59,13 @@ export default function CandidateList() {
     const [publishStatus, setPublishStatus] = useState(initialPublishStatus)
     const [candidateStatus, setCandidateStatus] = useState(initialCandidateStatus)
     const [statusFilter, setStatusFilter] = useState<CandidateStatus | 'all'>('all')
+    const [isRakucoImportOpen, setIsRakucoImportOpen] = useState(false)
+
+    const handleRakucoImport = (users: RakucoUser[]) => {
+        // モック: インポートされたユーザーをログ
+        console.log('Imported users:', users)
+        toast.success(`Rakucoから${users.length}名の利用者をインポートしました`)
+    }
 
     const filteredCandidates = candidates.filter(c => {
         const matchesSearch = `${c.lastName} ${c.firstName}`.includes(searchQuery) ||
@@ -100,9 +109,18 @@ export default function CandidateList() {
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
             {/* Page Header */}
             <div className="mb-8">
-                <div className="flex items-center gap-3 mb-2">
-                    <Users className="w-6 h-6 text-emerald-600" />
-                    <h2 className="text-2xl font-bold text-slate-800">登録済み求職者</h2>
+                <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                        <Users className="w-6 h-6 text-emerald-600" />
+                        <h2 className="text-2xl font-bold text-slate-800">登録済み求職者</h2>
+                    </div>
+                    <Button
+                        onClick={() => setIsRakucoImportOpen(true)}
+                        className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white gap-2"
+                    >
+                        <Download className="w-4 h-4" />
+                        Rakucoからインポート
+                    </Button>
                 </div>
                 <p className="text-slate-500">登録している求職者の一覧です。ステータスの管理や詳細の確認・編集ができます。</p>
             </div>
@@ -295,6 +313,13 @@ export default function CandidateList() {
                     </Table>
                 </CardContent>
             </Card>
+
+            {/* Rakuco Import Modal */}
+            <RakucoImportModal
+                isOpen={isRakucoImportOpen}
+                onClose={() => setIsRakucoImportOpen(false)}
+                onImportComplete={handleRakucoImport}
+            />
         </div>
     )
 }
