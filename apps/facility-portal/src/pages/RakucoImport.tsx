@@ -1,15 +1,21 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Input } from '@/components/ui/input'
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow
+} from '@/components/ui/table'
 import { rakucoFacilities, getUsersByFacility, type RakucoUser } from '@/data/rakucoMock'
-import { Building2, Users, CheckCircle2, ArrowRight, ArrowLeft, Download, Loader2, Edit, UserPlus, Search, ArrowUpFromLine } from 'lucide-react'
+import { Building2, Users, CheckCircle2, ArrowRight, ArrowLeft, Loader2, Edit, UserPlus, ArrowUpFromLine } from 'lucide-react'
 import { toast } from 'sonner'
 
 type Step = 1 | 2 | 3 | 4
@@ -17,14 +23,14 @@ type Step = 1 | 2 | 3 | 4
 export default function RakucoImport() {
     const navigate = useNavigate()
     const [currentStep, setCurrentStep] = useState<Step>(1)
-    const [selectedFacilityId, setSelectedFacilityId] = useState<string>('')
+    const [selectedFacilityIds, setSelectedFacilityIds] = useState<Set<string>>(new Set())
     const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(new Set())
     const [isImporting, setIsImporting] = useState(false)
     const [importProgress, setImportProgress] = useState(0)
     const [importedUsers, setImportedUsers] = useState<RakucoUser[]>([])
 
-    const facilityUsers = selectedFacilityId ? getUsersByFacility(selectedFacilityId) : []
-    const selectedFacility = rakucoFacilities.find(f => f.id === selectedFacilityId)
+    // 複数事業所から全利用者を取得
+    const facilityUsers = Array.from(selectedFacilityIds).flatMap(id => getUsersByFacility(id))
 
     const handleNext = () => {
         if (currentStep < 4) {
@@ -59,7 +65,31 @@ export default function RakucoImport() {
         setCurrentStep(4)
     }
 
-    const handleSelectAll = () => {
+    const toggleFacilitySelection = (facilityId: string) => {
+        const newSet = new Set(selectedFacilityIds)
+        if (newSet.has(facilityId)) {
+            newSet.delete(facilityId)
+            // この事業所の利用者をselectedUserIdsからも削除
+            const usersToRemove = getUsersByFacility(facilityId).map(u => u.id)
+            const newUserSet = new Set(selectedUserIds)
+            usersToRemove.forEach(id => newUserSet.delete(id))
+            setSelectedUserIds(newUserSet)
+        } else {
+            newSet.add(facilityId)
+        }
+        setSelectedFacilityIds(newSet)
+    }
+
+    const handleSelectAllFacilities = () => {
+        if (selectedFacilityIds.size === rakucoFacilities.length) {
+            setSelectedFacilityIds(new Set())
+            setSelectedUserIds(new Set())
+        } else {
+            setSelectedFacilityIds(new Set(rakucoFacilities.map(f => f.id)))
+        }
+    }
+
+    const handleSelectAllUsers = () => {
         if (selectedUserIds.size === facilityUsers.length) {
             setSelectedUserIds(new Set())
         } else {
@@ -84,11 +114,21 @@ export default function RakucoImport() {
 
     const canProceed = () => {
         switch (currentStep) {
-            case 1: return selectedFacilityId !== ''
+            case 1: return selectedFacilityIds.size > 0
             case 2: return selectedUserIds.size > 0
             case 3: return !isImporting
             case 4: return true
             default: return false
+        }
+    }
+
+    const getDisabilityBadgeColor = (type: string) => {
+        switch (type) {
+            case '精神障害': return 'bg-purple-50 text-purple-700'
+            case '発達障害': return 'bg-amber-50 text-amber-700'
+            case '身体障害': return 'bg-blue-50 text-blue-700'
+            case '知的障害': return 'bg-emerald-50 text-emerald-700'
+            default: return 'bg-slate-50 text-slate-700'
         }
     }
 
@@ -125,26 +165,35 @@ export default function RakucoImport() {
     const renderStep1 = () => (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Building2 className="w-5 h-5 text-emerald-600" />
-                    インポート元の事業所を選択
-                </CardTitle>
+                <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2">
+                        <Building2 className="w-5 h-5 text-emerald-600" />
+                        インポート元の事業所を選択（複数選択可）
+                    </CardTitle>
+                    <Button variant="outline" size="sm" onClick={handleSelectAllFacilities}>
+                        {selectedFacilityIds.size === rakucoFacilities.length ? '全解除' : '全選択'}
+                    </Button>
+                </div>
             </CardHeader>
             <CardContent>
-                <RadioGroup value={selectedFacilityId} onValueChange={setSelectedFacilityId} className="space-y-3">
+                <div className="space-y-3">
                     {rakucoFacilities.map((facility) => {
                         const userCount = getUsersByFacility(facility.id).length
+                        const isSelected = selectedFacilityIds.has(facility.id)
                         return (
                             <div
                                 key={facility.id}
-                                className={`flex items-center space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all ${selectedFacilityId === facility.id
+                                className={`flex items-center space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all ${isSelected
                                     ? 'border-emerald-500 bg-emerald-50 shadow-sm'
                                     : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                                     }`}
-                                onClick={() => setSelectedFacilityId(facility.id)}
+                                onClick={() => toggleFacilitySelection(facility.id)}
                             >
-                                <RadioGroupItem value={facility.id} id={facility.id} />
-                                <Label htmlFor={facility.id} className="flex-1 cursor-pointer">
+                                <Checkbox
+                                    checked={isSelected}
+                                    onCheckedChange={() => toggleFacilitySelection(facility.id)}
+                                />
+                                <Label className="flex-1 cursor-pointer">
                                     <div className="font-semibold text-slate-800 text-lg">{facility.name}</div>
                                     <div className="text-sm text-slate-500 flex items-center gap-4 mt-1">
                                         <span className="bg-slate-100 px-2 py-0.5 rounded">{facility.type}</span>
@@ -157,7 +206,10 @@ export default function RakucoImport() {
                             </div>
                         )
                     })}
-                </RadioGroup>
+                </div>
+                <div className="mt-4 text-sm font-medium text-emerald-600">
+                    {selectedFacilityIds.size}事業所を選択中（合計{facilityUsers.length}名）
+                </div>
             </CardContent>
         </Card>
     )
@@ -170,55 +222,52 @@ export default function RakucoImport() {
                         <Users className="w-5 h-5 text-emerald-600" />
                         インポートする利用者を選択
                     </CardTitle>
-                    <div className="flex items-center gap-3">
-                        <span className="text-sm text-slate-500">
-                            {selectedFacility?.name}
-                        </span>
-                        <Button variant="outline" size="sm" onClick={handleSelectAll}>
-                            {selectedUserIds.size === facilityUsers.length ? '全解除' : '全選択'}
-                        </Button>
-                    </div>
+                    <Button variant="outline" size="sm" onClick={handleSelectAllUsers}>
+                        {selectedUserIds.size === facilityUsers.length ? '全解除' : '全選択'}
+                    </Button>
                 </div>
             </CardHeader>
             <CardContent>
                 <div className="mb-4 text-sm font-medium text-emerald-600">
                     {selectedUserIds.size}名選択中
                 </div>
-                <div className="grid md:grid-cols-2 gap-3">
-                    {facilityUsers.map((user) => (
-                        <div
-                            key={user.id}
-                            className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${selectedUserIds.has(user.id)
-                                ? 'border-emerald-500 bg-emerald-50'
-                                : 'border-slate-200 hover:border-slate-300'
-                                }`}
-                            onClick={() => toggleUserSelection(user.id)}
-                        >
-                            <Checkbox
-                                checked={selectedUserIds.has(user.id)}
-                                onCheckedChange={() => toggleUserSelection(user.id)}
-                            />
-                            <div className="flex-1">
-                                <div className="font-semibold text-slate-800">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead className="w-12"></TableHead>
+                            <TableHead>氏名</TableHead>
+                            <TableHead>年齢</TableHead>
+                            <TableHead>性別</TableHead>
+                            <TableHead>障害種別</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {facilityUsers.map((user) => (
+                            <TableRow
+                                key={user.id}
+                                className={`cursor-pointer ${selectedUserIds.has(user.id) ? 'bg-emerald-50' : ''}`}
+                                onClick={() => toggleUserSelection(user.id)}
+                            >
+                                <TableCell>
+                                    <Checkbox
+                                        checked={selectedUserIds.has(user.id)}
+                                        onCheckedChange={() => toggleUserSelection(user.id)}
+                                    />
+                                </TableCell>
+                                <TableCell className="font-medium">
                                     {user.lastName} {user.firstName}
-                                    <span className="text-xs text-slate-400 font-normal ml-2">
-                                        ({user.age}歳・{user.gender})
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-2 mt-1">
-                                    <Badge variant="secondary" className={`text-xs ${user.disabilityType === '精神障害' ? 'bg-purple-50 text-purple-700' :
-                                        user.disabilityType === '発達障害' ? 'bg-amber-50 text-amber-700' :
-                                            user.disabilityType === '身体障害' ? 'bg-blue-50 text-blue-700' :
-                                                'bg-emerald-50 text-emerald-700'
-                                        }`}>
+                                </TableCell>
+                                <TableCell>{user.age}歳</TableCell>
+                                <TableCell>{user.gender}</TableCell>
+                                <TableCell>
+                                    <Badge variant="secondary" className={getDisabilityBadgeColor(user.disabilityType)}>
                                         {user.disabilityType}
                                     </Badge>
-                                    <span className="text-xs text-slate-500">出勤率 {user.attendanceRate}%</span>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
             </CardContent>
         </Card>
     )
@@ -260,40 +309,40 @@ export default function RakucoImport() {
                 </CardTitle>
             </CardHeader>
             <CardContent>
-                <div className="space-y-4">
-                    {importedUsers.map((user) => (
-                        <div key={user.id} className="flex items-start justify-between p-4 bg-slate-50 rounded-lg border">
-                            <div className="flex-1">
-                                <div className="font-semibold text-slate-800 text-lg">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>氏名</TableHead>
+                            <TableHead>年齢</TableHead>
+                            <TableHead>性別</TableHead>
+                            <TableHead>障害種別</TableHead>
+                            <TableHead className="w-24">操作</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {importedUsers.map((user) => (
+                            <TableRow key={user.id}>
+                                <TableCell className="font-medium">
                                     {user.lastName} {user.firstName}
-                                    <Badge className="ml-2" variant="secondary">
+                                </TableCell>
+                                <TableCell>{user.age}歳</TableCell>
+                                <TableCell>{user.gender}</TableCell>
+                                <TableCell>
+                                    <Badge variant="secondary" className={getDisabilityBadgeColor(user.disabilityType)}>
                                         {user.disabilityType}
                                     </Badge>
-                                </div>
-                                <div className="text-sm text-slate-500 mt-1">
-                                    {user.age}歳 / {user.gender} / 出勤率 {user.attendanceRate}%
-                                </div>
-                                <div className="flex flex-wrap gap-1 mt-2">
-                                    {user.desiredJobs.slice(0, 4).map((job, i) => (
-                                        <Badge key={i} variant="outline" className="text-xs">
-                                            {job}
-                                        </Badge>
-                                    ))}
-                                </div>
-                                <div className="flex flex-wrap gap-1 mt-2">
-                                    {user.skills.slice(0, 3).map((skill, i) => (
-                                        <span key={i} className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded">
-                                            {skill}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                            <Button variant="ghost" size="sm" className="text-blue-600">
-                                <Edit className="w-4 h-4 mr-1" /> 編集
-                            </Button>
-                        </div>
-                    ))}
-                </div>
+                                </TableCell>
+                                <TableCell>
+                                    <Link to={`/candidates/${user.id}/edit`}>
+                                        <Button variant="ghost" size="sm" className="text-blue-600 gap-1">
+                                            <Edit className="w-4 h-4" /> 編集
+                                        </Button>
+                                    </Link>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
             </CardContent>
         </Card>
     )
