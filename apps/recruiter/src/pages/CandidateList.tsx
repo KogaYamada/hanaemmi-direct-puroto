@@ -4,10 +4,12 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "@/components/ui/sheet"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { candidates, getAnonymousName, getAnonymousLocation, type Candidate } from '@/data/candidates'
+import { candidates, getAnonymousName, getAnonymousInitial, getAnonymousLocation, type Candidate } from '@/data/candidates'
 import { MapPin, Briefcase, FileText, User, Heart, X, Send, CheckCircle2, Star, Clock, AlertTriangle, GraduationCap, Stethoscope, MessageSquare } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { Progress } from '@/components/ui/progress'
@@ -369,243 +371,283 @@ export default function CandidateList() {
                 </DialogContent>
             </Dialog>
 
-            {/* Candidate Detail Modal */}
-            <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-                <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
+            {/* Candidate Detail Sheet (Side Peek) */}
+            <Sheet open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
+                <SheetContent side="right" className="w-full sm:max-w-2xl lg:max-w-4xl overflow-y-auto p-0">
                     {detailCandidate && (
-                        <>
-                            <DialogHeader className="pb-0">
-                                <div className="flex items-start justify-between">
-                                    <div>
-                                        <DialogTitle className="text-2xl flex items-center gap-2">
-                                            <User className="w-6 h-6 text-slate-400" />
-                                            {getAnonymousName(detailCandidate)}
-                                        </DialogTitle>
-                                        <DialogDescription className="mt-1">
-                                            {detailCandidate.age}歳 / {detailCandidate.gender} | {getAnonymousLocation(detailCandidate)}
-                                        </DialogDescription>
-                                    </div>
-                                    <Badge className={`text-sm px-3 py-1 ${detailCandidate.disabilityType === '精神障害' ? 'bg-purple-100 text-purple-700' :
-                                        detailCandidate.disabilityType === '発達障害' ? 'bg-amber-100 text-amber-700' :
-                                            detailCandidate.disabilityType === '身体障害' ? 'bg-blue-100 text-blue-700' :
-                                                detailCandidate.disabilityType === '知的障害' ? 'bg-emerald-100 text-emerald-700' :
-                                                    'bg-slate-100 text-slate-600'
-                                        }`}>
-                                        {detailCandidate.disabilityType}
-                                    </Badge>
-                                </div>
-                            </DialogHeader>
-
-                            <Separator className="my-4" />
-
-                            {/* Stats Row */}
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
-                                <div className="bg-emerald-50 rounded-lg p-3 text-center">
-                                    <div className="text-xs text-emerald-600 mb-1 flex items-center justify-center gap-1">
-                                        <Clock className="w-3 h-3" /> 出勤率
-                                    </div>
-                                    <div className="text-2xl font-bold text-emerald-700">{detailCandidate.attendanceRate}%</div>
-                                    <Progress value={detailCandidate.attendanceRate} className="h-1 mt-2" />
-                                </div>
-                                {detailCandidate.avgWorkHours && (
-                                    <div className="bg-blue-50 rounded-lg p-3 text-center">
-                                        <div className="text-xs text-blue-600 mb-1">平均作業時間/日</div>
-                                        <div className="text-2xl font-bold text-blue-700">{detailCandidate.avgWorkHours}h</div>
-                                    </div>
-                                )}
-                                <div className="bg-purple-50 rounded-lg p-3 text-center">
-                                    <div className="text-xs text-purple-600 mb-1">障害等級</div>
-                                    <div className="text-xs font-medium text-purple-700">{detailCandidate.disabilityGrade}</div>
-                                </div>
-                            </div>
-
-                            {/* Disability & Hospital Info */}
-                            <div className="grid grid-cols-2 gap-4 mb-4">
-                                <div className="bg-slate-50 rounded-lg p-3">
-                                    <h4 className="text-xs font-semibold text-slate-500 mb-2">障害情報</h4>
-                                    <div className="space-y-1 text-xs">
-                                        <div><span className="text-slate-400">診断:</span> {detailCandidate.disabilityInfo.diagnosis}</div>
-                                        <div><span className="text-slate-400">発症:</span> {detailCandidate.disabilityInfo.onset}</div>
-                                        <div><span className="text-slate-400">現状:</span> {detailCandidate.disabilityInfo.currentState}</div>
+                        <div className="flex flex-col h-full">
+                            {/* Header */}
+                            <SheetHeader className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-slate-200 p-4">
+                                <div className="flex items-center gap-4">
+                                    <Avatar className="w-14 h-14 border-2 border-white shadow-md">
+                                        <AvatarFallback className={`text-xl font-bold text-white ${detailCandidate.gender === '男性' ? 'bg-blue-500' : 'bg-pink-500'}`}>
+                                            {getAnonymousInitial(detailCandidate)}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <SheetTitle className="text-xl font-bold">
+                                                {getAnonymousName(detailCandidate)}
+                                            </SheetTitle>
+                                            <span className="text-sm text-slate-500">({detailCandidate.age}歳 / {detailCandidate.gender})</span>
+                                        </div>
+                                        <SheetDescription className="flex items-center gap-2 text-sm mt-1">
+                                            <MapPin className="w-3.5 h-3.5" />
+                                            {getAnonymousLocation(detailCandidate)}
+                                            <span className="text-slate-300">|</span>
+                                            <Badge className={`text-xs font-normal ${detailCandidate.disabilityType === '精神障害' ? 'bg-purple-50 text-purple-700' :
+                                                detailCandidate.disabilityType === '発達障害' ? 'bg-amber-50 text-amber-700' :
+                                                    detailCandidate.disabilityType === '身体障害' ? 'bg-blue-50 text-blue-700' :
+                                                        'bg-emerald-50 text-emerald-700'
+                                                }`}>
+                                                {detailCandidate.disabilityType}
+                                            </Badge>
+                                        </SheetDescription>
                                     </div>
                                 </div>
-                                <div className="bg-slate-50 rounded-lg p-3">
-                                    <h4 className="text-xs font-semibold text-slate-500 mb-2">通院・服薬</h4>
-                                    <div className="space-y-1 text-xs">
-                                        <div><span className="text-slate-400">頻度:</span> {detailCandidate.hospitalVisit.frequency}</div>
-                                        <div><span className="text-slate-400">服薬:</span> {detailCandidate.hospitalVisit.medication}</div>
-                                    </div>
-                                </div>
-                            </div>
+                            </SheetHeader>
 
-                            {/* Desired Conditions */}
-                            <div className="mb-4 p-3 bg-slate-50 rounded-lg">
-                                <h4 className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1">
-                                    <Briefcase className="w-3 h-3" /> 希望条件
-                                </h4>
-                                <div className="grid grid-cols-2 gap-2 text-xs mb-2">
-                                    <div><span className="text-slate-400">希望時間:</span> {detailCandidate.desiredHours}</div>
-                                    <div><span className="text-slate-400">希望賃金:</span> {detailCandidate.desiredWage}</div>
-                                    <div><span className="text-slate-400">通勤条件:</span> {detailCandidate.commute}</div>
-                                </div>
-                                <div className="flex flex-wrap gap-1.5 mt-2">
-                                    {detailCandidate.desiredJobs.map((job, i) => (
-                                        <Badge key={i} variant="secondary" className="bg-white text-xs">{job}</Badge>
-                                    ))}
-                                </div>
-                            </div>
+                            {/* Main Content Area with 2-Column Layout */}
+                            <div className="flex-1 p-6">
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                    {/* Left Column - Main Content */}
+                                    <div className="lg:col-span-2 space-y-6">
+                                        {/* Stats Row */}
+                                        <div className="grid grid-cols-3 gap-4">
+                                            <div className="bg-emerald-50 rounded-xl p-4 text-center">
+                                                <div className="text-xs text-emerald-600 mb-1 flex items-center justify-center gap-1">
+                                                    <Clock className="w-3 h-3" /> 出勤率
+                                                </div>
+                                                <div className="text-2xl font-bold text-emerald-700">{detailCandidate.attendanceRate}%</div>
+                                                <Progress value={detailCandidate.attendanceRate} className="h-1.5 mt-2" />
+                                            </div>
+                                            {detailCandidate.avgWorkHours && (
+                                                <div className="bg-blue-50 rounded-xl p-4 text-center">
+                                                    <div className="text-xs text-blue-600 mb-1">平均作業/日</div>
+                                                    <div className="text-2xl font-bold text-blue-700">{detailCandidate.avgWorkHours}h</div>
+                                                </div>
+                                            )}
+                                            <div className="bg-purple-50 rounded-xl p-4 text-center">
+                                                <div className="text-xs text-purple-600 mb-1">障害等級</div>
+                                                <div className="text-sm font-medium text-purple-700">{detailCandidate.disabilityGrade}</div>
+                                            </div>
+                                        </div>
 
-                            {/* Certifications */}
-                            {detailCandidate.certifications && detailCandidate.certifications.length > 0 && (
-                                <div className="mb-4">
-                                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">保有資格</h4>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {detailCandidate.certifications.map((cert, i) => (
-                                            <Badge key={i} variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-xs">{cert}</Badge>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Skills */}
-                            {detailCandidate.skills && detailCandidate.skills.length > 0 && (
-                                <div className="mb-4">
-                                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                        <FileText className="w-3 h-3" /> スキル
-                                    </h4>
-                                    <div className="space-y-1.5">
-                                        {detailCandidate.skills.map((skill, i) => (
-                                            <div key={i} className="flex justify-between items-center text-xs bg-slate-50 p-2 rounded">
-                                                <span className="font-medium">{skill.name}</span>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-slate-400">{skill.months}ヶ月</span>
-                                                    <div className="flex gap-0.5">
-                                                        {Array.from({ length: 5 }).map((_, j) => (
-                                                            <div key={j} className={`w-2 h-2 rounded-full ${j < skill.level ? 'bg-indigo-400' : 'bg-slate-200'}`} />
-                                                        ))}
+                                        {/* Disability & Hospital Info */}
+                                        <Card className="border-slate-200 shadow-sm">
+                                            <CardContent className="p-4">
+                                                <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                                                    <FileText className="w-4 h-4 text-slate-500" /> 障害の状態
+                                                </h3>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="bg-slate-50 p-3 rounded-lg text-sm space-y-1">
+                                                        <div><span className="text-slate-500 text-xs">診断名:</span> {detailCandidate.disabilityInfo.diagnosis}</div>
+                                                        <div><span className="text-slate-500 text-xs">発症:</span> {detailCandidate.disabilityInfo.onset}</div>
+                                                        <div><span className="text-slate-500 text-xs">現状:</span> {detailCandidate.disabilityInfo.currentState}</div>
+                                                    </div>
+                                                    <div className="bg-slate-50 p-3 rounded-lg text-sm space-y-1">
+                                                        <div><span className="text-slate-500 text-xs">通院:</span> {detailCandidate.hospitalVisit.frequency}</div>
+                                                        <div><span className="text-slate-500 text-xs">服薬:</span> {detailCandidate.hospitalVisit.medication}</div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
+                                            </CardContent>
+                                        </Card>
 
-                            {/* Strengths & Weaknesses */}
-                            <div className="grid grid-cols-2 gap-4 mb-4">
-                                <div>
-                                    <h4 className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                        <Star className="w-3 h-3" /> 得意なこと
-                                    </h4>
-                                    <ul className="space-y-1">
-                                        {detailCandidate.strengths.map((s, i) => (
-                                            <li key={i} className="text-xs bg-emerald-50 p-2 rounded">• {s}</li>
-                                        ))}
-                                    </ul>
-                                </div>
-                                <div>
-                                    <h4 className="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                        <AlertTriangle className="w-3 h-3" /> 苦手なこと
-                                    </h4>
-                                    <ul className="space-y-1">
-                                        {detailCandidate.weaknesses.map((w, i) => (
-                                            <li key={i} className="text-xs bg-amber-50 p-2 rounded">• {w}</li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            </div>
-
-                            {/* Challenges */}
-                            {detailCandidate.challenges && detailCandidate.challenges.length > 0 && (
-                                <div className="mb-4">
-                                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">課題・改善中のこと</h4>
-                                    <ul className="space-y-1">
-                                        {detailCandidate.challenges.map((c, i) => (
-                                            <li key={i} className="text-xs bg-orange-50 text-orange-700 p-2 rounded">• {c}</li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-
-                            {/* Career History */}
-                            <div className="mb-4">
-                                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                    <GraduationCap className="w-3 h-3" /> 経歴
-                                </h4>
-                                <div className="space-y-2">
-                                    {detailCandidate.careerHistory.map((h, i) => (
-                                        <div key={i} className={`text-xs p-2 rounded border-l-4 ${h.isCurrent ? 'border-emerald-500 bg-emerald-50/50' : 'border-slate-200 bg-slate-50'}`}>
-                                            <div className="text-slate-400">{h.period}</div>
-                                            <div className="font-medium">{h.content}</div>
-                                            {h.note && <div className="text-slate-500 italic">{h.note}</div>}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Accommodations */}
-                            <div className="mb-4">
-                                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                    <Stethoscope className="w-3 h-3" /> 配慮事項
-                                </h4>
-                                <ul className="space-y-1">
-                                    {detailCandidate.accommodations.map((a, i) => (
-                                        <li key={i} className="text-xs bg-blue-50 text-blue-700 p-2 rounded">• {a}</li>
-                                    ))}
-                                </ul>
-                            </div>
-
-                            {/* Aptitude */}
-                            {detailCandidate.aptitude && detailCandidate.aptitude.length > 0 && (
-                                <div className="mb-4">
-                                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">適性評価</h4>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {detailCandidate.aptitude.map((apt, i) => (
-                                            <div key={i} className="text-xs bg-slate-50 p-2 rounded">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    <span className={`font-bold ${apt.rating === '◎' ? 'text-emerald-600' : apt.rating === '○' ? 'text-blue-600' : 'text-slate-400'}`}>{apt.rating}</span>
-                                                    <span className="font-medium">{apt.field}</span>
+                                        {/* Career History */}
+                                        <Card className="border-slate-200 shadow-sm">
+                                            <CardContent className="p-4">
+                                                <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                                                    <GraduationCap className="w-4 h-4 text-slate-500" /> 職務経歴
+                                                </h3>
+                                                <div className="relative border-l-2 border-slate-100 ml-2 space-y-4 pb-2">
+                                                    {detailCandidate.careerHistory.map((history, i) => (
+                                                        <div key={i} className="pl-5 relative">
+                                                            <div className={`absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-white ${history.isCurrent ? 'bg-blue-500' : 'bg-slate-300'}`}></div>
+                                                            <div className="text-xs text-slate-500 mb-0.5">{history.period}</div>
+                                                            <div className={`text-sm ${history.isCurrent ? 'font-bold text-blue-700' : 'text-slate-700'}`}>
+                                                                {history.content}
+                                                            </div>
+                                                            {history.note && <div className="text-xs text-slate-400 mt-0.5">{history.note}</div>}
+                                                        </div>
+                                                    ))}
                                                 </div>
-                                                <div className="text-slate-500">{apt.comment}</div>
+                                            </CardContent>
+                                        </Card>
+
+                                        {/* Strengths & Weaknesses */}
+                                        <Card className="border-slate-200 shadow-sm">
+                                            <CardContent className="p-4">
+                                                <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                                                    <Star className="w-4 h-4 text-amber-500" /> 本人の強み・適性
+                                                </h3>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-emerald-600 mb-2 flex items-center gap-1">
+                                                            <CheckCircle2 className="w-3.5 h-3.5" /> 得意なこと
+                                                        </h4>
+                                                        <ul className="space-y-1.5">
+                                                            {detailCandidate.strengths.map((item, i) => (
+                                                                <li key={i} className="text-xs text-slate-700 bg-emerald-50/50 p-2 rounded">• {item}</li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-amber-600 mb-2 flex items-center gap-1">
+                                                            <AlertTriangle className="w-3.5 h-3.5" /> 苦手なこと
+                                                        </h4>
+                                                        <ul className="space-y-1.5">
+                                                            {detailCandidate.weaknesses.map((item, i) => (
+                                                                <li key={i} className="text-xs text-slate-700 bg-amber-50/50 p-2 rounded">• {item}</li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+
+                                        {/* Skills */}
+                                        {detailCandidate.skills && detailCandidate.skills.length > 0 && (
+                                            <Card className="border-slate-200 shadow-sm">
+                                                <CardContent className="p-4">
+                                                    <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                                                        <Briefcase className="w-4 h-4 text-blue-500" /> スキル・就労実績
+                                                    </h3>
+                                                    <div className="grid grid-cols-2 gap-3">
+                                                        {detailCandidate.skills.map((skill, i) => (
+                                                            <div key={i} className="flex items-center justify-between p-3 border border-slate-100 rounded-lg">
+                                                                <div>
+                                                                    <div className="text-sm font-medium">{skill.name}</div>
+                                                                    <div className="text-xs text-slate-400">{skill.category}・{skill.months}ヶ月</div>
+                                                                </div>
+                                                                <div className="flex gap-0.5">
+                                                                    {Array.from({ length: 5 }).map((_, j) => (
+                                                                        <div key={j} className={`w-2 h-2 rounded-full ${j < skill.level ? 'bg-indigo-400' : 'bg-slate-200'}`} />
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </CardContent>
+                                            </Card>
+                                        )}
+
+                                        {/* Certifications */}
+                                        {detailCandidate.certifications && detailCandidate.certifications.length > 0 && (
+                                            <div className="flex flex-wrap gap-2">
+                                                <span className="text-xs font-semibold text-slate-500">保有資格:</span>
+                                                {detailCandidate.certifications.map((cert, i) => (
+                                                    <Badge key={i} variant="secondary" className="bg-slate-100 text-slate-600 font-normal border border-slate-200 text-xs">
+                                                        {cert}
+                                                    </Badge>
+                                                ))}
                                             </div>
-                                        ))}
+                                        )}
+
+                                        {/* Staff Recommendation */}
+                                        <Card className="border-0 shadow-lg bg-gradient-to-br from-indigo-50/50 to-purple-50/50 overflow-hidden">
+                                            <CardContent className="p-5">
+                                                <h3 className="text-sm font-semibold text-indigo-700 mb-3 flex items-center gap-2">
+                                                    <MessageSquare className="w-4 h-4" /> スタッフ推薦コメント
+                                                </h3>
+                                                <div className="bg-white/60 p-4 rounded-xl shadow-sm mb-3">
+                                                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                                                        {detailCandidate.staffComment}
+                                                    </p>
+                                                </div>
+                                                <div className="text-xs text-slate-500 text-right">
+                                                    <span className="font-semibold text-indigo-600">{detailCandidate.staffName}</span>
+                                                    <span className="mx-1">・</span>
+                                                    {detailCandidate.staffTitle} - {detailCandidate.facilityName}
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                    </div>
+
+                                    {/* Right Column - Sidebar */}
+                                    <div className="space-y-4 lg:sticky lg:top-24 h-fit">
+                                        {/* Desired Conditions */}
+                                        <Card className="border-0 shadow-lg bg-white">
+                                            <CardContent className="p-4 space-y-4">
+                                                <h3 className="text-sm font-bold flex items-center gap-2 text-slate-800">
+                                                    <Heart className="w-4 h-4 text-pink-400" /> 希望条件
+                                                </h3>
+                                                <div className="space-y-3">
+                                                    <div className="flex items-start gap-3">
+                                                        <Briefcase className="w-4 h-4 text-slate-400 mt-0.5" />
+                                                        <div>
+                                                            <div className="text-xs text-slate-400">希望職種</div>
+                                                            <div className="font-semibold text-sm">{detailCandidate.desiredJobs.join(' / ')}</div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-start gap-3">
+                                                        <Clock className="w-4 h-4 text-slate-400 mt-0.5" />
+                                                        <div>
+                                                            <div className="text-xs text-slate-400">希望時間</div>
+                                                            <div className="font-semibold text-sm">{detailCandidate.desiredHours}</div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-start gap-3">
+                                                        <FileText className="w-4 h-4 text-slate-400 mt-0.5" />
+                                                        <div>
+                                                            <div className="text-xs text-slate-400">希望賃金</div>
+                                                            <div className="font-semibold text-sm">{detailCandidate.desiredWage}</div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-start gap-3">
+                                                        <MapPin className="w-4 h-4 text-slate-400 mt-0.5" />
+                                                        <div>
+                                                            <div className="text-xs text-slate-400">通勤条件</div>
+                                                            <div className="font-semibold text-sm">{detailCandidate.commute}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+
+                                        {/* Accommodations */}
+                                        <Card className="border-slate-200">
+                                            <CardContent className="p-4 space-y-4">
+                                                <h3 className="text-sm font-bold flex items-center gap-2 text-slate-800">
+                                                    <Stethoscope className="w-4 h-4 text-slate-500" /> 配慮・支援
+                                                </h3>
+                                                <ul className="space-y-2">
+                                                    {detailCandidate.accommodations.map((item, i) => (
+                                                        <li key={i} className="text-sm bg-blue-50 text-blue-800 px-3 py-2 rounded-lg leading-snug">
+                                                            {item}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                                {detailCandidate.troubleGuide && detailCandidate.troubleGuide.length > 0 && (
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-slate-500 mb-2">トラブル対応ガイド</h4>
+                                                        <div className="space-y-2">
+                                                            {detailCandidate.troubleGuide.map((guide, i) => (
+                                                                <div key={i} className="text-xs bg-slate-50 p-2 rounded border border-slate-100">
+                                                                    <div className="font-semibold text-slate-700 mb-1">Q. {guide.situation}</div>
+                                                                    <div className="text-slate-600 pl-3 border-l-2 border-amber-300">A. {guide.response}</div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </CardContent>
+                                        </Card>
+
+                                        {/* Motivation */}
+                                        <Card className="border-slate-200">
+                                            <CardContent className="p-4">
+                                                <h3 className="text-sm font-bold text-slate-700 mb-2">志望動機</h3>
+                                                <p className="text-sm text-slate-600 leading-relaxed italic">
+                                                    "{detailCandidate.motivation}"
+                                                </p>
+                                            </CardContent>
+                                        </Card>
                                     </div>
                                 </div>
-                            )}
-
-                            {/* Trouble Guide */}
-                            {detailCandidate.troubleGuide && detailCandidate.troubleGuide.length > 0 && (
-                                <div className="mb-4">
-                                    <h4 className="text-xs font-semibold text-red-500 uppercase tracking-wider mb-2">対応ガイド</h4>
-                                    <div className="space-y-2">
-                                        {detailCandidate.troubleGuide.map((guide, i) => (
-                                            <div key={i} className="text-xs bg-red-50 p-2 rounded border-l-4 border-red-300">
-                                                <div className="font-medium text-red-700">状況: {guide.situation}</div>
-                                                <div className="text-red-600">対応: {guide.response}</div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Motivation */}
-                            <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-4 mb-4">
-                                <h4 className="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">本人の志望動機</h4>
-                                <p className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">{detailCandidate.motivation}</p>
                             </div>
 
-                            {/* Staff Comment */}
-                            <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg p-4 mb-4">
-                                <h4 className="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                    <MessageSquare className="w-3 h-3" /> スタッフ推薦コメント
-                                </h4>
-                                <p className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">{detailCandidate.staffComment}</p>
-                                <div className="mt-2 text-xs text-slate-500 text-right">
-                                    {detailCandidate.staffName} / {detailCandidate.staffTitle} - {detailCandidate.facilityName}
-                                </div>
-                            </div>
-
-                            <DialogFooter className="gap-2">
+                            {/* Footer Actions */}
+                            <SheetFooter className="sticky bottom-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 flex-row justify-end gap-3">
                                 <Button variant="outline" onClick={() => setIsDetailModalOpen(false)}>
                                     閉じる
                                 </Button>
@@ -619,7 +661,7 @@ export default function CandidateList() {
                                 </Button>
                                 {!scoutedIds.has(detailCandidate.id) && (
                                     <Button
-                                        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+                                        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md"
                                         onClick={(e) => {
                                             setIsDetailModalOpen(false)
                                             openScoutModal(detailCandidate, e)
@@ -628,11 +670,11 @@ export default function CandidateList() {
                                         <Send className="w-4 h-4 mr-2" /> スカウトする
                                     </Button>
                                 )}
-                            </DialogFooter>
-                        </>
+                            </SheetFooter>
+                        </div>
                     )}
-                </DialogContent>
-            </Dialog>
+                </SheetContent>
+            </Sheet>
         </div>
     )
 }
