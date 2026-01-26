@@ -16,7 +16,7 @@ function App() {
                         </div>
                         <div>
                             <h1 className="text-lg font-bold text-slate-800">事業所管理ポータル</h1>
-                            <p className="text-xs text-slate-400">Rakuco Direct</p>
+                            <p className="text-xs text-slate-400">はなえみダイレクト</p>
                         </div>
                     </div>
 
