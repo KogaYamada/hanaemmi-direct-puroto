@@ -337,9 +337,9 @@ export default function RakucoImport() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell>
-                                    <Link to={`/candidates/${user.id}/edit`}>
+                                    <Link to={`/candidates/new?from=rakuco&id=${user.id}`}>
                                         <Button variant="ghost" size="sm" className="text-blue-600 gap-1">
-                                            <Edit className="w-4 h-4" /> 編集
+                                            <Edit className="w-4 h-4" /> 確認・登録
                                         </Button>
                                     </Link>
                                 </TableCell>

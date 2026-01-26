@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -8,9 +8,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ArrowLeft, Save, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
+import { rakucoUsers } from '@/data/rakucoMock'
 
 export default function CandidateNew() {
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
 
     const [formData, setFormData] = useState({
         lastName: '',
@@ -33,6 +35,39 @@ export default function CandidateNew() {
         motivation: '',
         staffComment: '',
     })
+
+    // Rakucoからのインポート時にデータをプリフィル
+    useEffect(() => {
+        const from = searchParams.get('from')
+        const id = searchParams.get('id')
+
+        if (from === 'rakuco' && id) {
+            const rakucoUser = rakucoUsers.find(u => u.id === id)
+            if (rakucoUser) {
+                setFormData({
+                    lastName: rakucoUser.lastName,
+                    firstName: rakucoUser.firstName,
+                    lastNameKana: rakucoUser.lastNameKana,
+                    firstNameKana: rakucoUser.firstNameKana,
+                    age: String(rakucoUser.age),
+                    gender: rakucoUser.gender,
+                    prefecture: '',
+                    city: '',
+                    disabilityType: rakucoUser.disabilityType,
+                    disabilityGrade: rakucoUser.disabilityGrade,
+                    desiredJobs: rakucoUser.desiredJobs.join(', '),
+                    desiredHours: '',
+                    desiredWage: '',
+                    commute: '',
+                    accommodations: rakucoUser.accommodations.join('\n'),
+                    strengths: rakucoUser.strengths.join('\n'),
+                    weaknesses: rakucoUser.weaknesses.join('\n'),
+                    motivation: '',
+                    staffComment: '',
+                })
+            }
+        }
+    }, [searchParams])
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
