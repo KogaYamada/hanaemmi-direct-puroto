@@ -14,7 +14,7 @@ import {
     TableHeader,
     TableRow
 } from '@/components/ui/table'
-import { rakucoFacilities, getUsersByFacility, type RakucoUser } from '@/data/rakucoMock'
+import { rakucoFacilities, getUsersByFacility, getFacilityName, type RakucoUser } from '@/data/rakucoMock'
 import { Building2, Users, CheckCircle2, ArrowRight, ArrowLeft, Loader2, Edit, UserPlus, ArrowUpFromLine } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -236,6 +236,7 @@ export default function RakucoImport() {
                         <TableRow>
                             <TableHead className="w-12"></TableHead>
                             <TableHead>氏名</TableHead>
+                            <TableHead>所属事業所</TableHead>
                             <TableHead>年齢</TableHead>
                             <TableHead>性別</TableHead>
                             <TableHead>障害種別</TableHead>
@@ -256,6 +257,9 @@ export default function RakucoImport() {
                                 </TableCell>
                                 <TableCell className="font-medium">
                                     {user.lastName} {user.firstName}
+                                </TableCell>
+                                <TableCell className="text-sm text-slate-600">
+                                    {getFacilityName(user.facilityId)}
                                 </TableCell>
                                 <TableCell>{user.age}歳</TableCell>
                                 <TableCell>{user.gender}</TableCell>
