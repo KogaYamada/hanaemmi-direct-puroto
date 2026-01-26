@@ -12,24 +12,61 @@ import {
     TableHeader,
     TableRow
 } from '@/components/ui/table'
-import { candidates, type Candidate } from '@/data/candidates'
-import { Search, Eye, Edit, ToggleLeft, ToggleRight, Users } from 'lucide-react'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
+import { candidates } from '@/data/candidates'
+import { Search, Eye, Edit, ToggleLeft, ToggleRight, Users, Mail, Handshake, Clock, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 
-// モック: 掲載ステータスを管理する状態
+// 求職者ステータスの型
+type CandidateStatus = '登録中' | 'スカウト受信' | '面談調整中' | '採用決定'
+
+// モック: 各ステータスを管理する状態
 const initialPublishStatus: Record<string, boolean> = Object.fromEntries(
     candidates.map(c => [c.id, true])
 )
 
+// モック: 求職者ステータス（一部はスカウト受信済み）
+const initialCandidateStatus: Record<string, CandidateStatus> = Object.fromEntries(
+    candidates.map((c, i) => [c.id, i < 2 ? 'スカウト受信' : '登録中'])
+)
+
+// ステータスに応じたスタイルを返す
+const getStatusStyle = (status: CandidateStatus) => {
+    switch (status) {
+        case '登録中':
+            return 'bg-slate-100 text-slate-600 border-slate-200'
+        case 'スカウト受信':
+            return 'bg-blue-50 text-blue-700 border-blue-200'
+        case '面談調整中':
+            return 'bg-amber-50 text-amber-700 border-amber-200'
+        case '採用決定':
+            return 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        default:
+            return 'bg-slate-100 text-slate-600'
+    }
+}
+
 export default function CandidateList() {
     const [searchQuery, setSearchQuery] = useState('')
     const [publishStatus, setPublishStatus] = useState(initialPublishStatus)
+    const [candidateStatus, setCandidateStatus] = useState(initialCandidateStatus)
+    const [statusFilter, setStatusFilter] = useState<CandidateStatus | 'all'>('all')
 
-    const filteredCandidates = candidates.filter(c =>
-        `${c.lastName} ${c.firstName}`.includes(searchQuery) ||
-        c.disabilityType.includes(searchQuery) ||
-        c.id.includes(searchQuery)
-    )
+    const filteredCandidates = candidates.filter(c => {
+        const matchesSearch = `${c.lastName} ${c.firstName}`.includes(searchQuery) ||
+            c.disabilityType.includes(searchQuery) ||
+            c.id.includes(searchQuery)
+
+        const matchesStatus = statusFilter === 'all' || candidateStatus[c.id] === statusFilter
+
+        return matchesSearch && matchesStatus
+    })
 
     const togglePublish = (id: string, name: string) => {
         setPublishStatus(prev => {
@@ -42,6 +79,23 @@ export default function CandidateList() {
         })
     }
 
+    // ステータス更新（採用決定など手動変更用）
+    const updateCandidateStatus = (id: string, name: string, newStatus: CandidateStatus) => {
+        setCandidateStatus(prev => {
+            toast.success(`${name}さんのステータスを「${newStatus}」に変更しました`)
+            return { ...prev, [id]: newStatus }
+        })
+    }
+
+    // ステータス別のカウント
+    const statusCounts = {
+        all: candidates.length,
+        登録中: Object.values(candidateStatus).filter(s => s === '登録中').length,
+        スカウト受信: Object.values(candidateStatus).filter(s => s === 'スカウト受信').length,
+        面談調整中: Object.values(candidateStatus).filter(s => s === '面談調整中').length,
+        採用決定: Object.values(candidateStatus).filter(s => s === '採用決定').length,
+    }
+
     return (
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
             {/* Page Header */}
@@ -50,7 +104,51 @@ export default function CandidateList() {
                     <Users className="w-6 h-6 text-emerald-600" />
                     <h2 className="text-2xl font-bold text-slate-800">登録済み求職者</h2>
                 </div>
-                <p className="text-slate-500">登録している求職者の一覧です。掲載ステータスの変更や詳細の確認・編集ができます。</p>
+                <p className="text-slate-500">登録している求職者の一覧です。ステータスの管理や詳細の確認・編集ができます。</p>
+            </div>
+
+            {/* Status Filter Tabs */}
+            <div className="flex flex-wrap gap-2 mb-6">
+                <Button
+                    variant={statusFilter === 'all' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setStatusFilter('all')}
+                    className="gap-1"
+                >
+                    すべて <Badge variant="secondary" className="ml-1 h-5">{statusCounts.all}</Badge>
+                </Button>
+                <Button
+                    variant={statusFilter === '登録中' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setStatusFilter('登録中')}
+                    className="gap-1"
+                >
+                    <Clock className="w-3 h-3" /> 登録中 <Badge variant="secondary" className="ml-1 h-5">{statusCounts.登録中}</Badge>
+                </Button>
+                <Button
+                    variant={statusFilter === 'スカウト受信' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setStatusFilter('スカウト受信')}
+                    className="gap-1"
+                >
+                    <Mail className="w-3 h-3" /> スカウト受信 <Badge variant="secondary" className="ml-1 h-5 bg-blue-100 text-blue-700">{statusCounts.スカウト受信}</Badge>
+                </Button>
+                <Button
+                    variant={statusFilter === '面談調整中' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setStatusFilter('面談調整中')}
+                    className="gap-1"
+                >
+                    <Handshake className="w-3 h-3" /> 面談調整中 <Badge variant="secondary" className="ml-1 h-5 bg-amber-100 text-amber-700">{statusCounts.面談調整中}</Badge>
+                </Button>
+                <Button
+                    variant={statusFilter === '採用決定' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setStatusFilter('採用決定')}
+                    className="gap-1"
+                >
+                    <CheckCircle2 className="w-3 h-3" /> 採用決定 <Badge variant="secondary" className="ml-1 h-5 bg-emerald-100 text-emerald-700">{statusCounts.採用決定}</Badge>
+                </Button>
             </div>
 
             {/* Search & Stats */}
@@ -85,6 +183,7 @@ export default function CandidateList() {
                                 <TableHead>年齢・性別</TableHead>
                                 <TableHead>障害種別</TableHead>
                                 <TableHead>出勤率</TableHead>
+                                <TableHead>ステータス</TableHead>
                                 <TableHead className="text-center">掲載</TableHead>
                                 <TableHead className="text-right">操作</TableHead>
                             </TableRow>
@@ -125,6 +224,42 @@ export default function CandidateList() {
                                             }`}>
                                             {candidate.attendanceRate}%
                                         </span>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Select
+                                            value={candidateStatus[candidate.id]}
+                                            onValueChange={(value) => updateCandidateStatus(
+                                                candidate.id,
+                                                `${candidate.lastName}${candidate.firstName}`,
+                                                value as CandidateStatus
+                                            )}
+                                        >
+                                            <SelectTrigger className={`w-[140px] h-8 text-xs ${getStatusStyle(candidateStatus[candidate.id])}`}>
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="登録中">
+                                                    <div className="flex items-center gap-2">
+                                                        <Clock className="w-3 h-3" /> 登録中
+                                                    </div>
+                                                </SelectItem>
+                                                <SelectItem value="スカウト受信">
+                                                    <div className="flex items-center gap-2">
+                                                        <Mail className="w-3 h-3" /> スカウト受信
+                                                    </div>
+                                                </SelectItem>
+                                                <SelectItem value="面談調整中">
+                                                    <div className="flex items-center gap-2">
+                                                        <Handshake className="w-3 h-3" /> 面談調整中
+                                                    </div>
+                                                </SelectItem>
+                                                <SelectItem value="採用決定">
+                                                    <div className="flex items-center gap-2">
+                                                        <CheckCircle2 className="w-3 h-3" /> 採用決定
+                                                    </div>
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
                                     </TableCell>
                                     <TableCell className="text-center">
                                         <Button
