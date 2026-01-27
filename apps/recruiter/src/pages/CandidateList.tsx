@@ -11,8 +11,6 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { candidates, getAnonymousName, getAnonymousInitial, getAnonymousLocation, type Candidate } from '@/data/candidates'
 import { MapPin, Briefcase, FileText, User, Heart, X, Send, CheckCircle2, Star, Clock, AlertTriangle, GraduationCap, Stethoscope, MessageSquare } from 'lucide-react'
-import { Separator } from '@/components/ui/separator'
-import { Progress } from '@/components/ui/progress'
 import { toast } from "sonner"
 
 export default function CandidateList() {
@@ -250,37 +248,69 @@ export default function CandidateList() {
                                                 </div>
                                             </div>
 
-                                            {/* Option: Work Hours & Skills */}
-                                            {(candidate.avgWorkHours || (candidate.skills && candidate.skills.length > 0)) && (
-                                                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                                                    {candidate.avgWorkHours && (
-                                                        <div className="flex justify-between items-center text-sm">
-                                                            <span className="text-slate-500 text-xs">平均作業時間/日</span>
-                                                            <span className="font-semibold text-slate-700 dark:text-slate-200">{candidate.avgWorkHours}h</span>
+
+                                            {/* Quick Aptitude & Strengths/Weaknesses Summary */}
+                                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                                                {/* Aptitude */}
+                                                {candidate.aptitude && candidate.aptitude.length > 0 && (
+                                                    <div>
+                                                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                                                            <Star className="w-3 h-3" /> 適性
+                                                        </p>
+                                                        <div className="flex flex-wrap gap-1">
+                                                            {candidate.aptitude.slice(0, 3).map((item, i) => (
+                                                                <div
+                                                                    key={i}
+                                                                    className={`
+                                                                        inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-medium
+                                                                        ${item.rating === '◎'
+                                                                            ? 'bg-pink-50 text-pink-700 border border-pink-200'
+                                                                            : item.rating === '○'
+                                                                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                                                                : 'bg-slate-100 text-slate-500 border border-slate-200'
+                                                                        }
+                                                                    `}
+                                                                    title={item.comment}
+                                                                >
+                                                                    <span>{item.field}</span>
+                                                                    <span className={`font-bold ${item.rating === '◎' ? 'text-pink-500' : item.rating === '○' ? 'text-blue-500' : 'text-slate-400'}`}>
+                                                                        {item.rating}
+                                                                    </span>
+                                                                </div>
+                                                            ))}
+                                                            {candidate.aptitude.length > 3 && (
+                                                                <span className="text-[10px] text-slate-400 self-center">+{candidate.aptitude.length - 3}</span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {/* Strengths & Weaknesses - vertical layout with multiple items */}
+                                                <div className="space-y-1.5 text-[11px]">
+                                                    {/* Strengths */}
+                                                    {candidate.strengths && candidate.strengths.length > 0 && (
+                                                        <div className="space-y-0.5">
+                                                            {candidate.strengths.slice(0, 2).map((item, i) => (
+                                                                <div key={i} className="flex items-start gap-1">
+                                                                    <CheckCircle2 className="w-3 h-3 text-emerald-500 mt-0.5 shrink-0" />
+                                                                    <span className="text-slate-600 line-clamp-2">{item}</span>
+                                                                </div>
+                                                            ))}
                                                         </div>
                                                     )}
-
-                                                    {candidate.skills && candidate.skills.length > 0 && (
-                                                        <div>
-                                                            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                                                <FileText className="w-3 h-3" /> 主なスキル
-                                                            </p>
-                                                            <div className="space-y-1.5">
-                                                                {candidate.skills.slice(0, 2).map((skill, i) => (
-                                                                    <div key={i} className="flex justify-between items-center text-xs">
-                                                                        <span className="text-slate-600 dark:text-slate-300 truncate pr-2 max-w-[140px]">{skill.name}</span>
-                                                                        <div className="flex gap-0.5">
-                                                                            {Array.from({ length: 5 }).map((_, j) => (
-                                                                                <div key={j} className={`w-1.5 h-1.5 rounded-full ${j < skill.level ? 'bg-indigo-400' : 'bg-slate-200 dark:bg-slate-700'}`} />
-                                                                            ))}
-                                                                        </div>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
+                                                    {/* Weaknesses */}
+                                                    {candidate.weaknesses && candidate.weaknesses.length > 0 && (
+                                                        <div className="space-y-0.5">
+                                                            {candidate.weaknesses.slice(0, 2).map((item, i) => (
+                                                                <div key={i} className="flex items-start gap-1">
+                                                                    <AlertTriangle className="w-3 h-3 text-amber-500 mt-0.5 shrink-0" />
+                                                                    <span className="text-slate-600 line-clamp-2">{item}</span>
+                                                                </div>
+                                                            ))}
                                                         </div>
                                                     )}
                                                 </div>
-                                            )}
+                                            </div>
                                         </CardContent>
 
                                         {/* Card Footer: Detail & Scout Buttons */}
@@ -373,7 +403,7 @@ export default function CandidateList() {
 
             {/* Candidate Detail Sheet (Side Peek) */}
             <Sheet open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-                <SheetContent side="right" className="w-full sm:max-w-2xl lg:max-w-4xl overflow-y-auto p-0">
+                <SheetContent side="right" className="w-[66vw] max-w-none overflow-y-auto p-0">
                     {detailCandidate && (
                         <div className="flex flex-col h-full">
                             {/* Header */}
@@ -412,166 +442,74 @@ export default function CandidateList() {
                                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                                     {/* Left Column - Main Content */}
                                     <div className="lg:col-span-2 space-y-6">
-                                        {/* Stats Row */}
-                                        <div className="grid grid-cols-3 gap-4">
-                                            <div className="bg-emerald-50 rounded-xl p-4 text-center">
-                                                <div className="text-xs text-emerald-600 mb-1 flex items-center justify-center gap-1">
-                                                    <Clock className="w-3 h-3" /> 出勤率
-                                                </div>
-                                                <div className="text-2xl font-bold text-emerald-700">{detailCandidate.attendanceRate}%</div>
-                                                <Progress value={detailCandidate.attendanceRate} className="h-1.5 mt-2" />
-                                            </div>
-                                            {detailCandidate.avgWorkHours && (
-                                                <div className="bg-blue-50 rounded-xl p-4 text-center">
-                                                    <div className="text-xs text-blue-600 mb-1">平均作業/日</div>
-                                                    <div className="text-2xl font-bold text-blue-700">{detailCandidate.avgWorkHours}h</div>
-                                                </div>
-                                            )}
-                                            <div className="bg-purple-50 rounded-xl p-4 text-center">
-                                                <div className="text-xs text-purple-600 mb-1">障害等級</div>
-                                                <div className="text-sm font-medium text-purple-700">{detailCandidate.disabilityGrade}</div>
-                                            </div>
-                                        </div>
-
-                                        {/* Disability & Hospital Info */}
+                                        {/* 本人情報 (障害等級、障害の状態、職務経歴、保有資格をまとめる) */}
                                         <Card className="border-slate-200 shadow-sm">
-                                            <CardContent className="p-4">
+                                            <CardContent className="p-4 space-y-6">
                                                 <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                                                    <FileText className="w-4 h-4 text-slate-500" /> 障害の状態
+                                                    <User className="w-4 h-4 text-slate-500" /> 本人情報
                                                 </h3>
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <div className="bg-slate-50 p-3 rounded-lg text-sm space-y-1">
-                                                        <div><span className="text-slate-500 text-xs">診断名:</span> {detailCandidate.disabilityInfo.diagnosis}</div>
-                                                        <div><span className="text-slate-500 text-xs">発症:</span> {detailCandidate.disabilityInfo.onset}</div>
-                                                        <div><span className="text-slate-500 text-xs">現状:</span> {detailCandidate.disabilityInfo.currentState}</div>
-                                                    </div>
-                                                    <div className="bg-slate-50 p-3 rounded-lg text-sm space-y-1">
-                                                        <div><span className="text-slate-500 text-xs">通院:</span> {detailCandidate.hospitalVisit.frequency}</div>
-                                                        <div><span className="text-slate-500 text-xs">服薬:</span> {detailCandidate.hospitalVisit.medication}</div>
-                                                    </div>
-                                                </div>
-                                            </CardContent>
-                                        </Card>
 
-                                        {/* Career History */}
-                                        <Card className="border-slate-200 shadow-sm">
-                                            <CardContent className="p-4">
-                                                <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                                                    <GraduationCap className="w-4 h-4 text-slate-500" /> 職務経歴
-                                                </h3>
-                                                <div className="relative border-l-2 border-slate-100 ml-2 space-y-4 pb-2">
-                                                    {detailCandidate.careerHistory.map((history, i) => (
-                                                        <div key={i} className="pl-5 relative">
-                                                            <div className={`absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-white ${history.isCurrent ? 'bg-blue-500' : 'bg-slate-300'}`}></div>
-                                                            <div className="text-xs text-slate-500 mb-0.5">{history.period}</div>
-                                                            <div className={`text-sm ${history.isCurrent ? 'font-bold text-blue-700' : 'text-slate-700'}`}>
-                                                                {history.content}
-                                                            </div>
-                                                            {history.note && <div className="text-xs text-slate-400 mt-0.5">{history.note}</div>}
+                                                {/* 障害の状態（手帳情報含む） */}
+                                                <div>
+                                                    <h4 className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1">
+                                                        <FileText className="w-3.5 h-3.5" /> 障害の状態
+                                                    </h4>
+                                                    <div className="grid grid-cols-2 gap-4">
+                                                        <div className="bg-slate-50 p-3 rounded-lg text-sm space-y-1">
+                                                            <div><span className="text-slate-500 text-xs">障害等級:</span> <span className="font-medium">{detailCandidate.disabilityGrade}</span></div>
+                                                            <div><span className="text-slate-500 text-xs">診断名:</span> {detailCandidate.disabilityInfo.diagnosis}</div>
+                                                            <div><span className="text-slate-500 text-xs">発症:</span> {detailCandidate.disabilityInfo.onset}</div>
+                                                            <div><span className="text-slate-500 text-xs">現状:</span> {detailCandidate.disabilityInfo.currentState}</div>
                                                         </div>
-                                                    ))}
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-
-                                        {/* Strengths & Weaknesses */}
-                                        <Card className="border-slate-200 shadow-sm">
-                                            <CardContent className="p-4">
-                                                <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                                                    <Star className="w-4 h-4 text-amber-500" /> 本人の強み・適性
-                                                </h3>
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <div>
-                                                        <h4 className="text-xs font-semibold text-emerald-600 mb-2 flex items-center gap-1">
-                                                            <CheckCircle2 className="w-3.5 h-3.5" /> 得意なこと
-                                                        </h4>
-                                                        <ul className="space-y-1.5">
-                                                            {detailCandidate.strengths.map((item, i) => (
-                                                                <li key={i} className="text-xs text-slate-700 bg-emerald-50/50 p-2 rounded">• {item}</li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                    <div>
-                                                        <h4 className="text-xs font-semibold text-amber-600 mb-2 flex items-center gap-1">
-                                                            <AlertTriangle className="w-3.5 h-3.5" /> 苦手なこと
-                                                        </h4>
-                                                        <ul className="space-y-1.5">
-                                                            {detailCandidate.weaknesses.map((item, i) => (
-                                                                <li key={i} className="text-xs text-slate-700 bg-amber-50/50 p-2 rounded">• {item}</li>
-                                                            ))}
-                                                        </ul>
+                                                        <div className="bg-slate-50 p-3 rounded-lg text-sm space-y-1">
+                                                            <div><span className="text-slate-500 text-xs">通院:</span> {detailCandidate.hospitalVisit.frequency}</div>
+                                                            <div><span className="text-slate-500 text-xs">服薬:</span> {detailCandidate.hospitalVisit.medication}</div>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </CardContent>
-                                        </Card>
 
-                                        {/* Skills */}
-                                        {detailCandidate.skills && detailCandidate.skills.length > 0 && (
-                                            <Card className="border-slate-200 shadow-sm">
-                                                <CardContent className="p-4">
-                                                    <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                                                        <Briefcase className="w-4 h-4 text-blue-500" /> スキル・就労実績
-                                                    </h3>
-                                                    <div className="grid grid-cols-2 gap-3">
-                                                        {detailCandidate.skills.map((skill, i) => (
-                                                            <div key={i} className="flex items-center justify-between p-3 border border-slate-100 rounded-lg">
-                                                                <div>
-                                                                    <div className="text-sm font-medium">{skill.name}</div>
-                                                                    <div className="text-xs text-slate-400">{skill.category}・{skill.months}ヶ月</div>
+                                                {/* 職務経歴 */}
+                                                <div>
+                                                    <h4 className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1">
+                                                        <GraduationCap className="w-3.5 h-3.5" /> 職務経歴
+                                                    </h4>
+                                                    <div className="relative border-l-2 border-slate-100 ml-2 space-y-4 pb-2">
+                                                        {detailCandidate.careerHistory.map((history, i) => (
+                                                            <div key={i} className="pl-5 relative">
+                                                                <div className={`absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-white ${history.isCurrent ? 'bg-blue-500' : 'bg-slate-300'}`}></div>
+                                                                <div className="text-xs text-slate-500 mb-0.5">{history.period}</div>
+                                                                <div className={`text-sm ${history.isCurrent ? 'font-bold text-blue-700' : 'text-slate-700'}`}>
+                                                                    {history.content}
                                                                 </div>
-                                                                <div className="flex gap-0.5">
-                                                                    {Array.from({ length: 5 }).map((_, j) => (
-                                                                        <div key={j} className={`w-2 h-2 rounded-full ${j < skill.level ? 'bg-indigo-400' : 'bg-slate-200'}`} />
-                                                                    ))}
-                                                                </div>
+                                                                {history.note && <div className="text-xs text-slate-400 mt-0.5">{history.note}</div>}
                                                             </div>
                                                         ))}
                                                     </div>
-                                                </CardContent>
-                                            </Card>
-                                        )}
-
-                                        {/* Certifications */}
-                                        {detailCandidate.certifications && detailCandidate.certifications.length > 0 && (
-                                            <div className="flex flex-wrap gap-2">
-                                                <span className="text-xs font-semibold text-slate-500">保有資格:</span>
-                                                {detailCandidate.certifications.map((cert, i) => (
-                                                    <Badge key={i} variant="secondary" className="bg-slate-100 text-slate-600 font-normal border border-slate-200 text-xs">
-                                                        {cert}
-                                                    </Badge>
-                                                ))}
-                                            </div>
-                                        )}
-
-                                        {/* Staff Recommendation */}
-                                        <Card className="border-0 shadow-lg bg-gradient-to-br from-indigo-50/50 to-purple-50/50 overflow-hidden">
-                                            <CardContent className="p-5">
-                                                <h3 className="text-sm font-semibold text-indigo-700 mb-3 flex items-center gap-2">
-                                                    <MessageSquare className="w-4 h-4" /> スタッフ推薦コメント
-                                                </h3>
-                                                <div className="bg-white/60 p-4 rounded-xl shadow-sm mb-3">
-                                                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                                                        {detailCandidate.staffComment}
-                                                    </p>
                                                 </div>
-                                                <div className="text-xs text-slate-500 text-right">
-                                                    <span className="font-semibold text-indigo-600">{detailCandidate.staffName}</span>
-                                                    <span className="mx-1">・</span>
-                                                    {detailCandidate.staffTitle} - {detailCandidate.facilityName}
-                                                </div>
+
+                                                {/* 保有資格 */}
+                                                {detailCandidate.certifications && detailCandidate.certifications.length > 0 && (
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-slate-500 mb-2">保有資格</h4>
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {detailCandidate.certifications.map((cert, i) => (
+                                                                <Badge key={i} variant="secondary" className="bg-slate-100 text-slate-600 font-normal border border-slate-200 text-xs">
+                                                                    {cert}
+                                                                </Badge>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </CardContent>
                                         </Card>
-                                    </div>
 
-                                    {/* Right Column - Sidebar */}
-                                    <div className="space-y-4 lg:sticky lg:top-24 h-fit">
-                                        {/* Desired Conditions */}
+                                        {/* 希望条件 (本人情報の下に移動) */}
                                         <Card className="border-0 shadow-lg bg-white">
                                             <CardContent className="p-4 space-y-4">
                                                 <h3 className="text-sm font-bold flex items-center gap-2 text-slate-800">
                                                     <Heart className="w-4 h-4 text-pink-400" /> 希望条件
                                                 </h3>
-                                                <div className="space-y-3">
+                                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                                     <div className="flex items-start gap-3">
                                                         <Briefcase className="w-4 h-4 text-slate-400 mt-0.5" />
                                                         <div>
@@ -599,6 +537,146 @@ export default function CandidateList() {
                                                             <div className="text-xs text-slate-400">通勤条件</div>
                                                             <div className="font-semibold text-sm">{detailCandidate.commute}</div>
                                                         </div>
+                                                    </div>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                        {/* スキル・就労実績 (出勤率、平均作業時間を含む) */}
+                                        <Card className="border-slate-200 shadow-sm">
+                                            <CardContent className="p-4 space-y-4">
+                                                <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                                                    <Briefcase className="w-4 h-4 text-blue-500" /> スキル・就労実績
+                                                </h3>
+
+                                                {/* 出勤率・平均作業時間 */}
+                                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                                    <div className="bg-emerald-50 rounded-xl p-4 text-center">
+                                                        <div className="text-xs text-emerald-600 mb-1 flex items-center justify-center gap-1">
+                                                            <Clock className="w-3 h-3" /> 出勤率
+                                                        </div>
+                                                        <div className="text-2xl font-bold text-emerald-700">{detailCandidate.attendanceRate}%</div>
+                                                    </div>
+                                                    {detailCandidate.avgWorkHours && (
+                                                        <div className="bg-blue-50 rounded-xl p-4 text-center">
+                                                            <div className="text-xs text-blue-600 mb-1">平均作業/日</div>
+                                                            <div className="text-2xl font-bold text-blue-700">{detailCandidate.avgWorkHours}h</div>
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                {/* スキル */}
+                                                {detailCandidate.skills && detailCandidate.skills.length > 0 && (
+                                                    <div className="grid grid-cols-2 gap-3">
+                                                        {detailCandidate.skills.map((skill, i) => (
+                                                            <div key={i} className="flex items-center justify-between p-3 border border-slate-100 rounded-lg">
+                                                                <div>
+                                                                    <div className="text-sm font-medium">{skill.name}</div>
+                                                                    <div className="text-xs text-slate-400">{skill.category}・{skill.months}ヶ月</div>
+                                                                </div>
+                                                                <div className="flex gap-0.5">
+                                                                    {Array.from({ length: 5 }).map((_, j) => (
+                                                                        <div key={j} className={`w-2 h-2 rounded-full ${j < skill.level ? 'bg-indigo-400' : 'bg-slate-200'}`} />
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </CardContent>
+                                        </Card>
+
+                                        {/* 志望動機 (スタッフ推薦コメントの上に配置) */}
+                                        <Card className="border-slate-200">
+                                            <CardContent className="p-4">
+                                                <h3 className="text-sm font-bold text-slate-700 mb-2">志望動機</h3>
+                                                <p className="text-sm text-slate-600 leading-relaxed italic">
+                                                    "{detailCandidate.motivation}"
+                                                </p>
+                                            </CardContent>
+                                        </Card>
+
+                                        {/* Staff Recommendation */}
+                                        <Card className="border-0 shadow-lg bg-gradient-to-br from-indigo-50/50 to-purple-50/50 overflow-hidden">
+                                            <CardContent className="p-5">
+                                                <h3 className="text-sm font-semibold text-indigo-700 mb-3 flex items-center gap-2">
+                                                    <MessageSquare className="w-4 h-4" /> スタッフ推薦コメント
+                                                </h3>
+                                                <div className="bg-white/60 p-4 rounded-xl shadow-sm mb-3">
+                                                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                                                        {detailCandidate.staffComment}
+                                                    </p>
+                                                </div>
+                                                <div className="text-xs text-slate-500 text-right">
+                                                    <span className="font-semibold text-indigo-600">{detailCandidate.staffName}</span>
+                                                    <span className="mx-1">・</span>
+                                                    {detailCandidate.staffTitle} - {detailCandidate.facilityName}
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                    </div>
+
+                                    {/* Right Column - Sidebar */}
+                                    <div className="space-y-4 lg:sticky lg:top-24 h-fit">
+                                        {/* 本人の強み・適性 (右カラムの一番上に移動) */}
+                                        <Card className="border-slate-200 shadow-sm">
+                                            <CardContent className="p-4">
+                                                <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                                                    <Star className="w-4 h-4 text-amber-500" /> 本人の強み・適性
+                                                </h3>
+
+                                                {/* Quick Aptitude Summary */}
+                                                {detailCandidate.aptitude && detailCandidate.aptitude.length > 0 && (
+                                                    <div className="mb-4 pb-4 border-b border-slate-100">
+                                                        <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">クイック適性</h4>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {detailCandidate.aptitude.slice(0, 8).map((item, i) => (
+                                                                <div
+                                                                    key={i}
+                                                                    className={`
+                                                                        inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium
+                                                                        transition-all hover:scale-105
+                                                                        ${item.rating === '◎'
+                                                                            ? 'bg-pink-50 text-pink-700 border border-pink-200'
+                                                                            : item.rating === '○'
+                                                                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                                                                : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                                                        }
+                                                                    `}
+                                                                    title={item.comment}
+                                                                >
+                                                                    <span>{item.field}</span>
+                                                                    <span className={`
+                                                                        font-bold
+                                                                        ${item.rating === '◎' ? 'text-pink-500' : item.rating === '○' ? 'text-blue-500' : 'text-slate-400'}
+                                                                    `}>
+                                                                        {item.rating}
+                                                                    </span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                <div className="space-y-4">
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-emerald-600 mb-2 flex items-center gap-1">
+                                                            <CheckCircle2 className="w-3.5 h-3.5" /> 得意なこと
+                                                        </h4>
+                                                        <ul className="space-y-1.5">
+                                                            {detailCandidate.strengths.map((item, i) => (
+                                                                <li key={i} className="text-xs text-slate-700 bg-emerald-50/50 p-2 rounded">• {item}</li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-amber-600 mb-2 flex items-center gap-1">
+                                                            <AlertTriangle className="w-3.5 h-3.5" /> 苦手なこと
+                                                        </h4>
+                                                        <ul className="space-y-1.5">
+                                                            {detailCandidate.weaknesses.map((item, i) => (
+                                                                <li key={i} className="text-xs text-slate-700 bg-amber-50/50 p-2 rounded">• {item}</li>
+                                                            ))}
+                                                        </ul>
                                                     </div>
                                                 </div>
                                             </CardContent>
@@ -632,16 +710,6 @@ export default function CandidateList() {
                                                 )}
                                             </CardContent>
                                         </Card>
-
-                                        {/* Motivation */}
-                                        <Card className="border-slate-200">
-                                            <CardContent className="p-4">
-                                                <h3 className="text-sm font-bold text-slate-700 mb-2">志望動機</h3>
-                                                <p className="text-sm text-slate-600 leading-relaxed italic">
-                                                    "{detailCandidate.motivation}"
-                                                </p>
-                                            </CardContent>
-                                        </Card>
                                     </div>
                                 </div>
                             </div>
@@ -650,6 +718,14 @@ export default function CandidateList() {
                             <SheetFooter className="sticky bottom-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 flex-row justify-end gap-3">
                                 <Button variant="outline" onClick={() => setIsDetailModalOpen(false)}>
                                     閉じる
+                                </Button>
+                                <Button
+                                    variant={hiddenIds.has(detailCandidate.id) ? "secondary" : "outline"}
+                                    className={hiddenIds.has(detailCandidate.id) ? 'bg-slate-200 text-slate-600' : ''}
+                                    onClick={(e) => { handleToggleHide(detailCandidate.id, e); }}
+                                >
+                                    <X className="w-4 h-4 mr-2" />
+                                    {hiddenIds.has(detailCandidate.id) ? '見送り解除' : '見送り'}
                                 </Button>
                                 <Button
                                     variant="secondary"

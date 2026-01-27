@@ -212,6 +212,38 @@ export default function CandidateDetail() {
                             </h2>
                             <Card className="border-slate-200 shadow-md">
                                 <CardContent className="p-6">
+                                    {/* Quick Aptitude Summary */}
+                                    {candidate.aptitude && candidate.aptitude.length > 0 && (
+                                        <div className="mb-6 pb-5 border-b border-slate-100">
+                                            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">クイック適性</h3>
+                                            <div className="flex flex-wrap gap-2">
+                                                {candidate.aptitude.slice(0, 8).map((item, i) => (
+                                                    <div
+                                                        key={i}
+                                                        className={`
+                                                            inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium
+                                                            transition-all hover:scale-105
+                                                            ${item.rating === '◎'
+                                                                ? 'bg-pink-50 text-pink-700 border border-pink-200'
+                                                                : item.rating === '○'
+                                                                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                                                    : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                                            }
+                                                        `}
+                                                    >
+                                                        <span>{item.field}</span>
+                                                        <span className={`
+                                                            font-bold
+                                                            ${item.rating === '◎' ? 'text-pink-500' : item.rating === '○' ? 'text-blue-500' : 'text-slate-400'}
+                                                        `}>
+                                                            {item.rating}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
                                     <div className="grid md:grid-cols-2 gap-8">
                                         <div className="space-y-4">
                                             <div>
