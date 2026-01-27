@@ -4,11 +4,19 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { candidates } from '@/data/candidates'
-import { ArrowLeft, Edit, MapPin, Briefcase, Clock, Heart, CheckCircle2, AlertTriangle, FileText, Star, User } from 'lucide-react'
+import { getScoutsByCandidateId } from '@/data/scoutMock'
+import { SelectionStatusCard } from '@/components/SelectionStatusCard'
+import {
+    ArrowLeft, Edit, MapPin, Briefcase, Clock, Heart,
+    CheckCircle2, AlertTriangle, FileText, Star, User
+} from 'lucide-react'
 
 export default function CandidateDetail() {
     const { id } = useParams<{ id: string }>()
     const candidate = candidates.find(c => c.id === id)
+
+    // スカウト情報の取得（閲覧のみ）
+    const scoutList = id ? getScoutsByCandidateId(id) : []
 
     if (!candidate) {
         return (
@@ -24,7 +32,7 @@ export default function CandidateDetail() {
     }
 
     return (
-        <div className="max-w-5xl mx-auto px-4 md:px-6 py-8">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-8">
             {/* Header */}
             <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-4">
@@ -199,15 +207,15 @@ export default function CandidateDetail() {
                             </div>
                             <div>
                                 <div className="text-xs text-slate-400">希望時間</div>
-                                <div>{candidate.desiredHours}</div>
+                                <div className="font-medium">{candidate.desiredHours}</div>
                             </div>
                             <div>
                                 <div className="text-xs text-slate-400">希望賃金</div>
-                                <div>{candidate.desiredWage}</div>
+                                <div className="font-medium">{candidate.desiredWage}</div>
                             </div>
                             <div>
                                 <div className="text-xs text-slate-400">通勤条件</div>
-                                <div>{candidate.commute}</div>
+                                <div className="font-medium">{candidate.commute}</div>
                             </div>
                         </CardContent>
                     </Card>
@@ -229,6 +237,21 @@ export default function CandidateDetail() {
                     </Card>
                 </div>
             </div>
+
+            {/* Selection Status Dashboard - スカウト状況 */}
+            {scoutList.length > 0 && (
+                <div className="mt-8 space-y-4">
+                    <h3 className="text-lg font-semibold text-slate-700 flex items-center gap-2">
+                        📨 スカウト状況
+                    </h3>
+                    {scoutList.map(scout => (
+                        <SelectionStatusCard
+                            key={scout.id}
+                            scout={scout}
+                        />
+                    ))}
+                </div>
+            )}
         </div>
     )
 }

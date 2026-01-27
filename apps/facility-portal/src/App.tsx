@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { Building2, Users, Plus } from 'lucide-react'
+import { Building2, Users, Plus, Inbox } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 function App() {
@@ -21,6 +21,17 @@ function App() {
                     </div>
 
                     <nav className="flex items-center gap-4">
+                        <Link to="/scouts">
+                            <Button
+                                variant={location.pathname === '/scouts' ? 'secondary' : 'ghost'}
+                                size="sm"
+                                className="gap-2"
+                            >
+                                <Inbox className="w-4 h-4" />
+                                選考一覧
+                            </Button>
+                        </Link>
+
                         <Link to="/">
                             <Button
                                 variant={location.pathname === '/' ? 'secondary' : 'ghost'}
@@ -31,6 +42,7 @@ function App() {
                                 求職者一覧
                             </Button>
                         </Link>
+
                         <Link to="/candidates/new">
                             <Button size="sm" className="gap-2 bg-emerald-600 hover:bg-emerald-700">
                                 <Plus className="w-4 h-4" />
