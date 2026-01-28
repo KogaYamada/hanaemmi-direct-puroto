@@ -274,18 +274,6 @@ export default function ScoutDetail() {
                                         <div className="text-slate-800">{scout.recruiter.department}</div>
                                     </div>
                                 )}
-                                {scout.recruiter.email && (
-                                    <div className="col-span-2">
-                                        <div className="text-slate-500 mb-0.5">メールアドレス</div>
-                                        <div className="text-slate-800 font-mono">{scout.recruiter.email}</div>
-                                    </div>
-                                )}
-                                {scout.recruiter.phoneNumber && (
-                                    <div>
-                                        <div className="text-slate-500 mb-0.5">電話番号</div>
-                                        <div className="text-slate-800 font-mono">{scout.recruiter.phoneNumber}</div>
-                                    </div>
-                                )}
                             </div>
                         </div>
                     </CardContent>
