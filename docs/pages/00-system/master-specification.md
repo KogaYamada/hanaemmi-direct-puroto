@@ -4,7 +4,7 @@
 
 **Domain:** [hanaemi-direct.jp](http://hanaemi-direct.jp) (予定)
 
-**Version:** 1.0.1
+**Version:** 1.1.0
 
 **Date:** 2026-01-28
 
@@ -358,4 +358,4 @@ stateDiagram-v2
 
 ---
 
-*End of Document v1.0.0*
+*End of Document v1.1.0*
