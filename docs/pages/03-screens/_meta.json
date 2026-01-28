@@ -16,6 +16,11 @@
     "facility-candidate-register": "候補者登録",
     "facility-scout-list": "スカウト受信",
     "facility-scout-detail": "スカウト詳細",
+    "--- User ---": {
+        "type": "separator",
+        "title": "利用者ポータル"
+    },
+    "user-portal": "利用者ポータル仕様",
     "--- Common ---": {
         "type": "separator",
         "title": "共通"
