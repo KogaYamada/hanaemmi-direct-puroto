@@ -292,8 +292,8 @@ export default function ScoutDetail() {
                 </Card>
             </div>
 
-            {/* チャットパネル（応募以降で表示） */}
-            {['applied', 'in_progress', 'hired', 'rejected'].includes(currentStatus) && (
+            {/* チャットパネル（選考開始以降で表示） */}
+            {['in_progress', 'hired', 'rejected'].includes(currentStatus) && (
                 <div className="mt-6">
                     <ChatPanel
                         scoutId={scout.id}
