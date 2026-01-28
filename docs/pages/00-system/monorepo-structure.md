@@ -3,7 +3,7 @@
 ## 1. ディレクトリ構成
 
 ```
-rakuco-direct/
+hanaemi-direct/
 ├── apps/
 │   ├── enterprise/              # 企業側ポータル
 │   │   ├── src/
@@ -102,7 +102,7 @@ rakuco-direct/
 | フレームワーク | Next.js 15 (App Router) |
 | 主要機能 | 候補者検索、スカウト送信、選考管理 |
 | デプロイ先 | Vercel |
-| URL | `enterprise.rakuco-direct.jp` |
+| URL | `enterprise.hanaemi-direct.jp` |
 
 ### 2.2 apps/facility（事業所側ポータル）
 
@@ -111,7 +111,7 @@ rakuco-direct/
 | フレームワーク | Next.js 15 (App Router) |
 | 主要機能 | 候補者登録、スカウト確認、応募管理 |
 | デプロイ先 | Vercel |
-| URL | `facility.rakuco-direct.jp` |
+| URL | `facility.hanaemi-direct.jp` |
 
 ### 2.3 packages/ui（共通UIコンポーネント）
 
@@ -123,7 +123,7 @@ rakuco-direct/
 
 **利用方法:**
 ```tsx
-import { Button, Card, ChatPanel } from '@rakuco/ui'
+import { Button, Card, ChatPanel } from '@hanaemi/ui'
 ```
 
 ### 2.4 packages/database（Supabaseクライアント）
@@ -135,8 +135,8 @@ import { Button, Card, ChatPanel } from '@rakuco/ui'
 
 **利用方法:**
 ```tsx
-import { supabase, type Candidate, type Scout } from '@rakuco/database'
-import { getCandidates, getScoutById } from '@rakuco/database/queries'
+import { supabase, type Candidate, type Scout } from '@hanaemi/database'
+import { getCandidates, getScoutById } from '@hanaemi/database/queries'
 ```
 
 ### 2.5 packages/auth（認証ロジック）
@@ -149,13 +149,13 @@ import { getCandidates, getScoutById } from '@rakuco/database/queries'
 **利用方法:**
 ```tsx
 // Middleware
-import { withAuth } from '@rakuco/auth/middleware'
+import { withAuth } from '@hanaemi/auth/middleware'
 
 // Client Components
-import { useUser } from '@rakuco/auth'
+import { useUser } from '@hanaemi/auth'
 
 // Server Components
-import { getSession } from '@rakuco/auth/server'
+import { getSession } from '@hanaemi/auth/server'
 ```
 
 ### 2.6 packages/shared（共通ロジック）
@@ -172,7 +172,7 @@ import { getSession } from '@rakuco/auth/server'
 ### 3.1 ファイル構成
 
 ```
-rakuco-direct/
+hanaemi-direct/
 ├── .env.example           # テンプレート（Gitにコミット）
 ├── apps/
 │   ├── enterprise/
@@ -280,8 +280,8 @@ export async function withAuth(request: NextRequest) {
 // apps/enterprise/src/app/actions/scout.ts
 'use server'
 
-import { createServerClient } from '@rakuco/database'
-import { scoutSchema } from '@rakuco/shared/validations'
+import { createServerClient } from '@hanaemi/database'
+import { scoutSchema } from '@hanaemi/shared/validations'
 
 export async function sendScout(formData: FormData) {
   const supabase = createServerClient()
@@ -495,9 +495,9 @@ jobs:
 
 | アプリ | Vercelプロジェクト | ルートディレクトリ |
 |--------|-------------------|------------------|
-| enterprise | rakuco-enterprise | `apps/enterprise` |
-| facility | rakuco-facility | `apps/facility` |
-| docs | rakuco-docs | `apps/docs` |
+| enterprise | hanaemi-enterprise | `apps/enterprise` |
+| facility | hanaemi-facility | `apps/facility` |
+| docs | hanaemi-docs | `apps/docs` |
 
 **Vercel設定:**
 ```
@@ -544,7 +544,7 @@ pnpm db:migrate
 
 ```json
 {
-  "name": "rakuco-direct",
+  "name": "hanaemi-direct",
   "private": true,
   "scripts": {
     "dev": "turbo run dev",

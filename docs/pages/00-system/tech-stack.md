@@ -2,7 +2,7 @@
 
 ## 概要
 
-Rakuco Directでは、開発効率とスケーラビリティを重視し、Vercel + Supabase + GCP を採用します。
+はなえみダイレクトでは、開発効率とスケーラビリティを重視し、Vercel + Supabase + GCP を採用します。
 
 ## フロントエンド
 

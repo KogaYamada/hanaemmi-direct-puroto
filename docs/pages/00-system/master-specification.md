@@ -1,8 +1,8 @@
-# Rakuco Direct システム企画書 (Master Specification)
+# はなえみダイレクト システム企画書 (Master Specification)
 
-**Product Name:** Rakuco Direct（ラクコダイレクト）
+**Product Name:** はなえみダイレクト（Hanaemi Direct）
 
-**Domain:** [rakuco-direct.jp](http://rakuco-direct.jp) (予定)
+**Domain:** [hanaemi-direct.jp](http://hanaemi-direct.jp) (予定)
 
 **Version:** 1.0.0 (MVP Specification)
 
@@ -171,7 +171,7 @@ stateDiagram-v2
 | **Table** | **Description** | **Key Attributes** |
 | --- | --- | --- |
 | `enterprises` | 求人企業 | `id`, `name`, `industry`, `employee_count` |
-| `facilities` | 就労支援事業所 | `id`, `name`, `service_type`, `rakuco_linked` |
+| `facilities` | 就労支援事業所 | `id`, `name`, `service_type`, `hanaemi_linked` |
 | `candidates` | 求職者（候補者） | `id`, `facility_id`, `anonymous_name`, `status` |
 | `candidate_profiles` | 候補者詳細プロフィール | `candidate_id`, `disability_type`, `skills`, `work_history` |
 | `scouts` | スカウト | `id`, `enterprise_id`, `candidate_id`, `status`, `message` |
@@ -261,20 +261,20 @@ stateDiagram-v2
 |------|------|-----------|
 | 企業 → 事業所 | プラットフォーム内チャット | ❌ 不要 |
 | 事業所 → 企業 | プラットフォーム内チャット | ❌ 不要 |
-| 緊急時 | Rakuco Direct運営経由 | - |
+| 緊急時 | はなえみダイレクト運営経由 | - |
 
 ### 9.2 設計方針
 
 - **チャット機能で完結:** 企業担当者の連絡先（電話・メール）は事業所に開示しない
 - **理由:**
-  1. **プラットフォームを介さない取引の防止:** 直接連絡先を開示すると、次回以降Rakuco Directを介さずに採用が行われるリスクがある
+  1. **プラットフォームを介さない取引の防止:** 直接連絡先を開示すると、次回以降はなえみダイレクトを介さずに採用が行われるリスクがある
   2. 履歴が残り、言った言わないの問題を回避
   3. プラットフォーム内で一元管理でき、分析・監査対応が可能
   4. 事業所側の負担軽減（複数企業からの連絡をまとめて管理）
 
 ### 9.3 緊急時対応
 
-- 面接当日の体調不良など緊急時は、事業所 → Rakuco Direct運営 → 企業 の経路で対応
+- 面接当日の体調不良など緊急時は、事業所 → はなえみダイレクト運営 → 企業 の経路で対応
 
 ---
 

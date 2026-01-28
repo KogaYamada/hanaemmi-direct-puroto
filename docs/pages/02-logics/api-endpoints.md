@@ -2,7 +2,7 @@
 
 ## 概要
 
-Rakuco DirectのREST API仕様です。
+はなえみダイレクトのREST API仕様です。
 
 ## 候補者 API
 

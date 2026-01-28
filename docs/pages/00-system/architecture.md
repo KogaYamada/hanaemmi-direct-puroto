@@ -2,7 +2,7 @@
 
 ## 概要
 
-Rakuco Directは、Vercel + Supabaseを基盤とするモダンなサーバーレスアーキテクチャを採用します。
+はなえみダイレクトは、Vercel + Supabaseを基盤とするモダンなサーバーレスアーキテクチャを採用します。
 
 ## アーキテクチャ図
 
@@ -65,7 +65,7 @@ flowchart TB
 
 ```mermaid
 graph TD
-    P["Platform<br>(Rakuco Direct)"]
+    P["Platform<br>(はなえみダイレクト)"]
     E1["Enterprise A"]
     E2["Enterprise B"]
     F1["Facility X"]
@@ -116,8 +116,8 @@ CREATE POLICY scout_access ON scouts
 
 | 環境 | URL | 用途 |
 |------|-----|------|
-| Production | `rakuco-direct.jp` | 本番環境 |
-| Staging | `staging.rakuco-direct.jp` | 検証環境 |
+| Production | `hanaemi-direct.jp` | 本番環境 |
+| Staging | `staging.hanaemi-direct.jp` | 検証環境 |
 | Preview | `*.vercel.app` | PR プレビュー |
 
 ## 監視・ログ
