@@ -1,8 +1,6 @@
 {
   "/_app": "pages/_app.js",
-  "/_document": "pages/_document.js",
   "/_error": "pages/_error.js",
-  "/00-system/architecture": "pages/00-system/architecture.js",
-  "/00-system/master-specification": "pages/00-system/master-specification.js",
-  "/00-system/monorepo-structure": "pages/00-system/monorepo-structure.js"
+  "/_document": "pages/_document.js",
+  "/00-system/master-specification": "pages/00-system/master-specification.js"
 }

@@ -4,7 +4,7 @@
 
 **Domain:** [hanaemi-direct.jp](http://hanaemi-direct.jp) (予定)
 
-**Version:** 1.0.0 (MVP Specification)
+**Version:** 1.0.1
 
 **Date:** 2026-01-28
 
@@ -318,6 +318,7 @@ stateDiagram-v2
     - 候補者登録・一覧・詳細
     - スカウト送信・受信・応募フロー
     - チャット機能
+    - **利用者ポータル（user-portal）**
 3. **Integration:**
     - Rakuco API連携（候補者データ取得）
 
@@ -326,7 +327,6 @@ stateDiagram-v2
 - AI候補者レコメンド
 - ダッシュボード・分析機能
 - 通知機能（メール、アプリ内）
-- **利用者ポータル（user-portal）**
 
 ### Phase 3: スケール（Q3 2026以降）
 

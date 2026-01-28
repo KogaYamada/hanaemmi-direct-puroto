@@ -9,11 +9,6 @@ self.__BUILD_MANIFEST = {
   "lowPriorityFiles": [],
   "rootMainFiles": [],
   "pages": {
-    "/00-system/architecture": [
-      "static/chunks/webpack.js",
-      "static/chunks/main.js",
-      "static/chunks/pages/00-system/architecture.js"
-    ],
     "/00-system/master-specification": [
       "static/chunks/webpack.js",
       "static/chunks/main.js",
