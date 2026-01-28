@@ -152,19 +152,19 @@ stateDiagram-v2
     [*] --> scout_sent: スカウト送信
     scout_sent --> viewed: 閲覧
     viewed --> interested: 利用者が興味あり表明
-    viewed --> declined: 辞退
+    viewed --> applied: 事業所が応募実行
     interested --> applied: 事業所が応募実行
-    interested --> declined: 辞退
     applied --> in_progress: 選考開始
-    applied --> declined: 応募後辞退
+    applied --> declined: 事業所経由で辞退
     in_progress --> hired: 採用決定
     in_progress --> rejected: 不採用
+    in_progress --> declined: 事業所経由で辞退
     hired --> [*]
     rejected --> [*]
     declined --> [*]
 ```
 
-> **重要**: 利用者は「興味あり」を表明するのみ。実際の「応募」は事業所スタッフが利用者と相談の上で実行する。
+> **重要**: 利用者は「興味あり」を表明するのみ。「応募」「辞退」は事業所スタッフが利用者と相談の上で実行する。事業所は interested ステータスを経由せずに応募することも可能。
 
 ### 5.4 利用者ポータル（User Portal）
 
@@ -173,7 +173,7 @@ stateDiagram-v2
 | **認証** | マジックリンク、ID/パスワードログイン | 高 |
 | **掲載許可** | プロフィール公開の同意確認 | 高 |
 | **スカウト一覧** | 受信スカウトの確認 | 高 |
-| **興味あり・辞退** | スカウトへの意思表示（応募は事業所が実行） | 高 |
+| **興味あり表明** | スカウトへの意思表示（辞退・応募は事業所が実行） | 高 |
 | **チャット参加** | 企業・事業所との3者チャット | 高 |
 | **通知確認** | 新着スカウト・メッセージの確認 | 中 |
 

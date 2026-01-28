@@ -48,7 +48,7 @@ export default function ScoutList() {
                 </div>
             </header>
 
-            <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
+            <main className="max-w-lg mx-auto px-5 py-6 space-y-5">
                 {/* フィルター */}
                 <Tabs value={filter} onValueChange={(v) => setFilter(v as FilterStatus)}>
                     <TabsList className="grid w-full grid-cols-4 h-10">
@@ -60,7 +60,7 @@ export default function ScoutList() {
                 </Tabs>
 
                 {/* スカウト一覧 */}
-                <div className="space-y-3">
+                <div className="space-y-4">
                     {filteredScouts.length === 0 ? (
                         <Card className="border-0 shadow-lg">
                             <CardContent className="p-8 text-center">

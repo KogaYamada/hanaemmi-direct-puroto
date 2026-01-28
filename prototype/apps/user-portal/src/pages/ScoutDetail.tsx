@@ -22,7 +22,6 @@ import {
     Banknote,
     MessageSquare,
     Heart,
-    X,
     CheckCircle,
     AlertCircle
 } from 'lucide-react'
@@ -36,7 +35,6 @@ export default function ScoutDetail() {
         userScouts.find(s => s.id === id)
     )
     const [showInterestedDialog, setShowInterestedDialog] = useState(false)
-    const [showDeclineDialog, setShowDeclineDialog] = useState(false)
 
     if (!scout) {
         return (
@@ -58,12 +56,6 @@ export default function ScoutDetail() {
         toast.success('「興味あり」を表明しました', {
             description: '事業所のスタッフから連絡があります'
         })
-    }
-
-    const handleDecline = () => {
-        setScout({ ...scout, status: 'declined' })
-        setShowDeclineDialog(false)
-        toast.success('辞退しました')
     }
 
     const canShowActions = scout.status === 'scout_sent' || scout.status === 'viewed'
@@ -259,20 +251,12 @@ export default function ScoutDetail() {
             {/* 固定フッター: アクションボタン */}
             {canShowActions && (
                 <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 shadow-lg">
-                    <div className="max-w-lg mx-auto flex gap-3">
+                    <div className="max-w-lg mx-auto">
                         <Button
-                            variant="outline"
-                            className="flex-1 h-12 text-base border-2"
-                            onClick={() => setShowDeclineDialog(true)}
-                        >
-                            <X className="w-5 h-5 mr-2" />
-                            辞退する
-                        </Button>
-                        <Button
-                            className="flex-1 h-12 text-base bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600"
+                            className="w-full h-14 text-lg bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600"
                             onClick={() => setShowInterestedDialog(true)}
                         >
-                            <Heart className="w-5 h-5 mr-2" />
+                            <Heart className="w-6 h-6 mr-2" />
                             興味あり
                         </Button>
                     </div>
@@ -307,26 +291,6 @@ export default function ScoutDetail() {
                             onClick={handleInterested}
                         >
                             興味ありを表明
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* 辞退確認ダイアログ */}
-            <Dialog open={showDeclineDialog} onOpenChange={setShowDeclineDialog}>
-                <DialogContent className="max-w-sm">
-                    <DialogHeader>
-                        <DialogTitle>このスカウトを辞退しますか？</DialogTitle>
-                        <DialogDescription>
-                            辞退すると、このスカウトには応募できなくなります。
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter className="gap-2 sm:gap-0">
-                        <Button variant="outline" onClick={() => setShowDeclineDialog(false)}>
-                            キャンセル
-                        </Button>
-                        <Button variant="destructive" onClick={handleDecline}>
-                            辞退する
                         </Button>
                     </DialogFooter>
                 </DialogContent>

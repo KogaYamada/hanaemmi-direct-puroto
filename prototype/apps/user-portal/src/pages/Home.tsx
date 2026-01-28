@@ -55,12 +55,12 @@ export default function Home() {
                 </div>
             </header>
 
-            <main className="max-w-lg mx-auto px-4 py-6 space-y-6">
+            <main className="max-w-lg mx-auto px-5 py-8 space-y-8">
                 {/* お知らせカード */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-4">
                     <Link to="/scouts">
                         <Card className="border-0 shadow-md bg-gradient-to-br from-blue-500 to-indigo-600 text-white cursor-pointer hover:shadow-lg transition-shadow">
-                            <CardContent className="p-4">
+                            <CardContent className="p-5">
                                 <div className="flex items-center gap-2 mb-2">
                                     <Mail className="w-5 h-5 opacity-80" />
                                     <span className="text-sm font-medium opacity-90">新着スカウト</span>
@@ -71,7 +71,7 @@ export default function Home() {
                     </Link>
                     <Link to="/scouts">
                         <Card className="border-0 shadow-md bg-gradient-to-br from-amber-500 to-orange-500 text-white cursor-pointer hover:shadow-lg transition-shadow">
-                            <CardContent className="p-4">
+                            <CardContent className="p-5">
                                 <div className="flex items-center gap-2 mb-2">
                                     <MessageSquare className="w-5 h-5 opacity-80" />
                                     <span className="text-sm font-medium opacity-90">未読メッセージ</span>
