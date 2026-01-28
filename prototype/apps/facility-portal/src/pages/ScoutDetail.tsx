@@ -11,6 +11,7 @@ import {
     type ScoutStatus
 } from '@/data/scoutMock'
 import { candidates } from '@/data/candidates'
+import ChatPanel from '@/components/ChatPanel'
 import {
     ArrowLeft,
     Building2,
@@ -290,6 +291,18 @@ export default function ScoutDetail() {
                     </CardContent>
                 </Card>
             </div>
+
+            {/* チャットパネル（応募以降で表示） */}
+            {['applied', 'in_progress', 'hired', 'rejected'].includes(currentStatus) && (
+                <div className="mt-6">
+                    <ChatPanel
+                        scoutId={scout.id}
+                        currentUserId="fac-001"
+                        currentUserType="facility"
+                        currentUserName="山本（ひまわり福祉）"
+                    />
+                </div>
+            )}
 
             {/* アクションエリア */}
             <Card className="mt-6">

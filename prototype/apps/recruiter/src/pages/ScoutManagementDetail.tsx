@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { scouts, getStatusLabel, getStatusColor, type ScoutStatus } from '@/data/scoutMock'
 import { candidates, getAnonymousName, getAnonymousLocation } from '@/data/candidates'
+import ChatPanel from '@/components/ChatPanel'
 import {
     ArrowLeft,
     Building2,
@@ -343,6 +344,18 @@ export default function ScoutManagementDetail() {
                         </div>
                     </CardContent>
                 </Card>
+
+                {/* チャットパネル（応募以降で表示） */}
+                {['applied', 'in_progress', 'hired', 'rejected'].includes(currentStatus) && (
+                    <div className="mt-6">
+                        <ChatPanel
+                            scoutId={scout.id}
+                            currentUserId="comp-current"
+                            currentUserType="company"
+                            currentUserName="採用担当者"
+                        />
+                    </div>
+                )}
 
                 {/* アクションエリア */}
                 <Card className="mt-6 border-0 shadow-lg">
