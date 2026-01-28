@@ -26,9 +26,10 @@ interface ChatPanelProps {
     currentUserId: string  // 現在のユーザーID（企業/事業所）
     currentUserType: 'company' | 'facility'
     currentUserName: string
+    fullHeight?: boolean  // 2ペインレイアウト用のフル高さモード
 }
 
-export default function ChatPanel({ scoutId, currentUserId, currentUserType, currentUserName }: ChatPanelProps) {
+export default function ChatPanel({ scoutId, currentUserId, currentUserType, currentUserName, fullHeight = false }: ChatPanelProps) {
     const [isExpanded, setIsExpanded] = useState(true)
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [inputValue, setInputValue] = useState('')
@@ -97,6 +98,110 @@ export default function ChatPanel({ scoutId, currentUserId, currentUserType, cur
         }
     }
 
+    // フル高さモードのレンダリング
+    if (fullHeight) {
+        return (
+            <div className="h-full flex flex-col bg-white">
+                {/* ヘッダー */}
+                <div className="flex-shrink-0 px-6 py-4 border-b border-slate-200">
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-semibold text-slate-800 flex items-center gap-2">
+                            <MessageCircle className="w-5 h-5 text-blue-600" />
+                            チャット
+                            {messages.length > 0 && (
+                                <Badge variant="secondary" className="text-xs">
+                                    {messages.length}件
+                                </Badge>
+                            )}
+                        </h2>
+                    </div>
+                    {/* 参加者表示 */}
+                    {room && (
+                        <div className="flex flex-wrap gap-2 mt-3">
+                            {room.participants.map((p, i) => (
+                                <Badge
+                                    key={i}
+                                    variant="outline"
+                                    className={`text-xs ${getSenderColor(p.type)}`}
+                                >
+                                    {getSenderIcon(p.type)}
+                                    <span className="ml-1">{p.name}</span>
+                                </Badge>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                {/* メッセージ一覧（スクロール領域） */}
+                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                    {messages.length === 0 ? (
+                        <div className="h-full flex items-center justify-center">
+                            <div className="text-center text-slate-400">
+                                <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                                <p className="text-sm">まだメッセージはありません</p>
+                                <p className="text-xs mt-1">チャットを開始しましょう</p>
+                            </div>
+                        </div>
+                    ) : (
+                        messages.map((msg) => {
+                            const isOwn = msg.senderType === currentUserType
+                            return (
+                                <div
+                                    key={msg.id}
+                                    className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}
+                                >
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className={`text-xs font-medium ${getSenderColor(msg.senderType)} px-2 py-0.5 rounded`}>
+                                            {msg.senderName}
+                                        </span>
+                                        <span className="text-xs text-slate-400">
+                                            {formatMessageTime(msg.createdAt)}
+                                        </span>
+                                    </div>
+                                    <div
+                                        className={`max-w-[85%] px-4 py-2 rounded-2xl text-sm leading-relaxed ${isOwn
+                                            ? 'bg-blue-600 text-white rounded-tr-none'
+                                            : 'bg-slate-100 text-slate-700 rounded-tl-none'
+                                            }`}
+                                    >
+                                        {msg.content.split('\n').map((line, i) => (
+                                            <span key={i}>
+                                                {line}
+                                                {i < msg.content.split('\n').length - 1 && <br />}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )
+                        })
+                    )}
+                    <div ref={messagesEndRef} />
+                </div>
+
+                {/* 入力エリア（固定） */}
+                <div className="flex-shrink-0 px-6 py-4 border-t border-slate-200 bg-white">
+                    <div className="flex gap-2">
+                        <Input
+                            placeholder="メッセージを入力..."
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            onKeyPress={handleKeyPress}
+                            className="flex-1"
+                        />
+                        <Button
+                            onClick={handleSendMessage}
+                            disabled={!inputValue.trim()}
+                            className="bg-blue-600 hover:bg-blue-700"
+                        >
+                            <Send className="w-4 h-4" />
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    // 通常モード（カード表示）- room がない場合
     if (!room) {
         return (
             <Card className="border-0 shadow-lg">
@@ -178,6 +283,7 @@ export default function ChatPanel({ scoutId, currentUserId, currentUserType, cur
         )
     }
 
+    // 通常モード（カード表示）- room がある場合
     return (
         <Card className="border-0 shadow-lg">
             <CardHeader className="pb-3">

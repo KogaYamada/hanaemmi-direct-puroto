@@ -2,5 +2,7 @@
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
-  "/00-system/master-specification": "pages/00-system/master-specification.js"
+  "/03-screens/enterprise-candidate-detail": "pages/03-screens/enterprise-candidate-detail.js",
+  "/00-system/master-specification": "pages/00-system/master-specification.js",
+  "/03-screens/sitemap": "pages/03-screens/sitemap.js"
 }
