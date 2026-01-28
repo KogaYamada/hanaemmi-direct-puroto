@@ -32,7 +32,7 @@ export const chatRooms: ChatRoom[] = [
         id: 'room-001',
         scoutId: 'sc-005', // in_progress状態のスカウト
         participants: [
-            { type: 'company', id: 'comp-002', name: '就労移行支援 オリーブ' },
+            { type: 'company', id: 'comp-002', name: '株式会社オリーブ' },
             { type: 'facility', id: 'fac-001', name: 'ひまわり福祉サービス' },
             { type: 'user', id: 'user-001', name: '山田 太郎' }
         ],
@@ -43,7 +43,7 @@ export const chatRooms: ChatRoom[] = [
         id: 'room-003',
         scoutId: 'sc-004', // in_progress状態のスカウト
         participants: [
-            { type: 'company', id: 'comp-003', name: 'IT特化A型事業所 テックベース' },
+            { type: 'company', id: 'comp-003', name: '株式会社テックベース' },
             { type: 'facility', id: 'fac-001', name: 'ひまわり福祉サービス' },
             { type: 'user', id: 'user-003', name: '高橋 大輔' }
         ],
@@ -60,7 +60,7 @@ export const chatMessages: ChatMessage[] = [
         roomId: 'room-001',
         senderId: 'comp-002',
         senderType: 'company',
-        senderName: '佐藤 花子（オリーブ）',
+        senderName: '佐藤 花子（株式会社オリーブ）',
         content: 'ご応募ありがとうございます。来週、見学にいらっしゃいませんか？',
         createdAt: '2026-01-19T10:30:00Z',
         readBy: ['comp-002', 'fac-001']
@@ -80,7 +80,7 @@ export const chatMessages: ChatMessage[] = [
         roomId: 'room-001',
         senderId: 'comp-002',
         senderType: 'company',
-        senderName: '佐藤 花子（オリーブ）',
+        senderName: '佐藤 花子（株式会社オリーブ）',
         content: 'では、1月28日（火）10:00にお待ちしております。当日は受付で「見学で来た」とお伝えください。',
         createdAt: '2026-01-20T09:00:00Z',
         readBy: ['comp-002', 'fac-001']
@@ -102,7 +102,7 @@ export const chatMessages: ChatMessage[] = [
         roomId: 'room-003',
         senderId: 'comp-003',
         senderType: 'company',
-        senderName: '伊藤 実（テックベース）',
+        senderName: '伊藤 実（株式会社テックベース）',
         content: 'Web制作のスキルをお持ちとのこと、とても興味深く拝見しました。ポートフォリオがあればぜひ拝見したいのですが、いかがでしょうか？',
         createdAt: '2026-01-23T10:00:00Z',
         readBy: ['comp-003', 'fac-001']
@@ -122,7 +122,7 @@ export const chatMessages: ChatMessage[] = [
         roomId: 'room-003',
         senderId: 'comp-003',
         senderType: 'company',
-        senderName: '伊藤 実（テックベース）',
+        senderName: '伊藤 実（株式会社テックベース）',
         content: '素晴らしいポートフォリオですね！ぜひ一度オンラインで面談いただけないでしょうか。Zoomで30分ほどお時間いただければと思います。',
         createdAt: '2026-01-24T09:30:00Z',
         readBy: ['comp-003', 'fac-001']

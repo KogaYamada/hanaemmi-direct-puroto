@@ -102,15 +102,31 @@ export default function ChatPanel({ scoutId, currentUserId, currentUserType, cur
             <Card className="border-0 shadow-lg">
                 <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-lg">
-                        <MessageCircle className="w-5 h-5 text-slate-400" />
+                        <MessageCircle className="w-5 h-5 text-blue-600" />
                         チャット
                     </CardTitle>
                 </CardHeader>
-                <CardContent>
-                    <div className="py-8 text-center text-slate-400">
-                        <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                        <p>チャットを開始しましょう</p>
-                        <p className="text-xs mt-1">メッセージを入力して送信してください</p>
+                <CardContent className="space-y-4">
+                    <div className="py-6 text-center text-slate-400">
+                        <MessageCircle className="w-10 h-10 mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">チャットを開始しましょう</p>
+                    </div>
+                    {/* 入力エリア */}
+                    <div className="flex gap-2 pt-3 border-t border-slate-100">
+                        <Input
+                            placeholder="メッセージを入力..."
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            onKeyPress={handleKeyPress}
+                            className="flex-1"
+                        />
+                        <Button
+                            onClick={handleSendMessage}
+                            disabled={!inputValue.trim()}
+                            className="bg-blue-600 hover:bg-blue-700"
+                        >
+                            <Send className="w-4 h-4" />
+                        </Button>
                     </div>
                 </CardContent>
             </Card>
