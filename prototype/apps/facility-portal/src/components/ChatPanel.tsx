@@ -50,11 +50,11 @@ export default function ChatPanel({ scoutId, currentUserId, currentUserType, cur
     }, [messages])
 
     const handleSendMessage = () => {
-        if (!inputValue.trim() || !room) return
+        if (!inputValue.trim()) return
 
         const newMessage: ChatMessage = {
             id: `msg-${Date.now()}`,
-            roomId: room.id,
+            roomId: room?.id || `new-room-${scoutId}`,
             senderId: currentUserId,
             senderType: currentUserType,
             senderName: currentUserName,
@@ -101,15 +101,60 @@ export default function ChatPanel({ scoutId, currentUserId, currentUserType, cur
         return (
             <Card className="border-0 shadow-lg">
                 <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                        <MessageCircle className="w-5 h-5 text-blue-600" />
-                        チャット
-                    </CardTitle>
+                    <div className="flex items-center justify-between">
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                            <MessageCircle className="w-5 h-5 text-blue-600" />
+                            チャット
+                            {messages.length > 0 && (
+                                <Badge variant="secondary" className="text-xs">
+                                    {messages.length}件
+                                </Badge>
+                            )}
+                        </CardTitle>
+                    </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="py-6 text-center text-slate-400">
-                        <MessageCircle className="w-10 h-10 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">チャットを開始しましょう</p>
+                    {/* メッセージ一覧 */}
+                    <div className="max-h-80 overflow-y-auto space-y-4 pr-2">
+                        {messages.length === 0 ? (
+                            <div className="py-6 text-center text-slate-400">
+                                <MessageCircle className="w-10 h-10 mx-auto mb-2 opacity-50" />
+                                <p className="text-sm">チャットを開始しましょう</p>
+                            </div>
+                        ) : (
+                            messages.map((msg) => {
+                                const isOwn = msg.senderType === currentUserType
+                                return (
+                                    <div
+                                        key={msg.id}
+                                        className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}
+                                    >
+                                        <div className="flex items-center gap-2 mb-1">
+                                            <span className={`text-xs font-medium ${getSenderColor(msg.senderType)} px-2 py-0.5 rounded`}>
+                                                {msg.senderName}
+                                            </span>
+                                            <span className="text-xs text-slate-400">
+                                                {formatMessageTime(msg.createdAt)}
+                                            </span>
+                                        </div>
+                                        <div
+                                            className={`max-w-[85%] px-4 py-2 rounded-2xl text-sm leading-relaxed ${isOwn
+                                                ? 'bg-blue-600 text-white rounded-tr-none'
+                                                : 'bg-slate-100 text-slate-700 rounded-tl-none'
+                                                }`}
+                                        >
+                                            {msg.content.split('\n').map((line, i) => (
+                                                <span key={i}>
+                                                    {line}
+                                                    {i < msg.content.split('\n').length - 1 && <br />}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )
+                            })
+                        )}
+                        <div ref={messagesEndRef} />
                     </div>
                     {/* 入力エリア */}
                     <div className="flex gap-2 pt-3 border-t border-slate-100">
