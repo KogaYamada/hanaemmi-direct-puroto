@@ -9,8 +9,12 @@
     "scripts": {
         "dev:recruiter": "npm run dev -w apps/recruiter",
         "dev:facility": "npm run dev -w apps/facility-portal",
-        "dev": "npm run dev:recruiter & npm run dev:facility",
+        "dev:user": "npm run dev -w apps/user-portal",
+        "dev": "concurrently -n \"企業,事業所,利用者\" -c \"blue,green,magenta\" \"npm:dev:recruiter\" \"npm:dev:facility\" \"npm:dev:user\"",
         "build": "npm run build -ws",
         "lint": "npm run lint -ws"
+    },
+    "devDependencies": {
+        "concurrently": "^9.2.1"
     }
 }
