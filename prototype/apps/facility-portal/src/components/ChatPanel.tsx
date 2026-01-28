@@ -109,8 +109,8 @@ export default function ChatPanel({ scoutId, currentUserId, currentUserType, cur
                 <CardContent>
                     <div className="py-8 text-center text-slate-400">
                         <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                        <p>チャットはまだ開始されていません</p>
-                        <p className="text-xs mt-1">応募後にチャットが利用可能になります</p>
+                        <p>チャットを開始しましょう</p>
+                        <p className="text-xs mt-1">メッセージを入力して送信してください</p>
                     </div>
                 </CardContent>
             </Card>
@@ -165,7 +165,7 @@ export default function ChatPanel({ scoutId, currentUserId, currentUserType, cur
                             </div>
                         ) : (
                             messages.map((msg) => {
-                                const isOwn = msg.senderId === currentUserId
+                                const isOwn = msg.senderType === currentUserType
                                 return (
                                     <div
                                         key={msg.id}
@@ -181,8 +181,8 @@ export default function ChatPanel({ scoutId, currentUserId, currentUserType, cur
                                         </div>
                                         <div
                                             className={`max-w-[85%] px-4 py-2 rounded-2xl text-sm leading-relaxed ${isOwn
-                                                    ? 'bg-blue-600 text-white rounded-tr-none'
-                                                    : 'bg-slate-100 text-slate-700 rounded-tl-none'
+                                                ? 'bg-blue-600 text-white rounded-tr-none'
+                                                : 'bg-slate-100 text-slate-700 rounded-tl-none'
                                                 }`}
                                         >
                                             {msg.content.split('\n').map((line, i) => (

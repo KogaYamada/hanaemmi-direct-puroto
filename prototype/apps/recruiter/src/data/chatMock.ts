@@ -26,6 +26,7 @@ export interface ChatMessage {
 }
 
 // チャットルームのモックデータ
+// チャットは選考開始後（in_progress以降）にのみ利用可能
 export const chatRooms: ChatRoom[] = [
     {
         id: 'room-001',
@@ -37,17 +38,6 @@ export const chatRooms: ChatRoom[] = [
         ],
         createdAt: '2026-01-19T10:00:00Z',
         updatedAt: '2026-01-25T14:30:00Z'
-    },
-    {
-        id: 'room-002',
-        scoutId: 'sc-002', // applied状態のスカウト
-        participants: [
-            { type: 'company', id: 'comp-001', name: 'B型事業所 リワークセンター東京' },
-            { type: 'facility', id: 'fac-001', name: 'ひまわり福祉サービス' },
-            { type: 'user', id: 'user-002', name: '鈴木 美咲' }
-        ],
-        createdAt: '2026-01-21T09:15:00Z',
-        updatedAt: '2026-01-25T11:00:00Z'
     },
     {
         id: 'room-003',
@@ -104,28 +94,6 @@ export const chatMessages: ChatMessage[] = [
         content: '承知いたしました。当日は私も同行いたします。よろしくお願いいたします。',
         createdAt: '2026-01-20T10:30:00Z',
         readBy: ['comp-002', 'fac-001']
-    },
-
-    // room-002のメッセージ (sc-002: 鈴木美咲 - リワークセンター)
-    {
-        id: 'msg-005',
-        roomId: 'room-002',
-        senderId: 'comp-001',
-        senderType: 'company',
-        senderName: '田中 一郎（リワークセンター）',
-        content: 'ご応募いただきありがとうございます。まずはお電話でお話しできればと思います。ご都合の良い日時を教えていただけますか？',
-        createdAt: '2026-01-21T10:00:00Z',
-        readBy: ['comp-001', 'fac-001']
-    },
-    {
-        id: 'msg-006',
-        roomId: 'room-002',
-        senderId: 'fac-001',
-        senderType: 'facility',
-        senderName: '山本（ひまわり福祉）',
-        content: '鈴木さんは平日の午後でしたらお電話可能です。13:00〜17:00の間でご連絡いただければ幸いです。',
-        createdAt: '2026-01-21T14:30:00Z',
-        readBy: ['comp-001', 'fac-001']
     },
 
     // room-003のメッセージ (sc-004: 高橋大輔 - テックベース)
