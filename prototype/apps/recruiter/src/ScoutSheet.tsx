@@ -211,17 +211,7 @@ export default function ScoutSheet() {
                             </CardContent>
                         </Card>
 
-                        {/* Motivation */}
-                        <Card className="border-0 shadow-lg bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-800 dark:to-blue-900/20">
-                            <CardHeader>
-                                <CardTitle className="text-lg">志望動機</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                                    事業所での2年間の訓練を通じて、体調管理と作業スキルの両方が安定してきました。特にデータ入力作業では正確性を評価いただいており、この経験を活かして一般企業で働きたいと考えています。将来的には週30時間以上の勤務を目指しています。
-                                </p>
-                            </CardContent>
-                        </Card>
+
                     </TabsContent>
 
                     {/* Tab 2: Performance */}

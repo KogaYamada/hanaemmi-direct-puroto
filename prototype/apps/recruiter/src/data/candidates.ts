@@ -973,7 +973,7 @@ export const candidates: Candidate[] = [
         staffName: '支援員N',
         staffTitle: '就労支援員',
         facilityName: '就労移行',
-        aptitude: [{ field: '営業', rating: '◎', comment: '高い' }, { field: '事務', rating: '×', comment: '無理' }],
+        aptitude: [{ field: '営業', rating: '◎', comment: '高い' }, { field: '事務', rating: '△', comment: '苦手' }],
         troubleGuide: [{ situation: '物忘れ', response: '一緒にかばんの中を確認する' }],
         createdAt: '2026年1月20日',
     },

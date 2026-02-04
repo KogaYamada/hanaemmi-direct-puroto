@@ -1,12 +1,12 @@
 # はなえみダイレクト システム企画書 (Master Specification)
 
-**Product Name:** はなえみダイレクト（Hanaemi Direct）
+**Product Name:** はなえみダイレクト（Hanaemi Direct） / はなえみキャリア（Hanaemi Career, 仮）
 
 **Domain:** [hanaemi-direct.jp](http://hanaemi-direct.jp) (予定)
 
-**Version:** 1.1.0
+**Version:** 1.2.0
 
-**Date:** 2026-01-28
+**Date:** 2026-01-29
 
 **Status:** 設計フェーズ
 
@@ -65,8 +65,9 @@ VercelとSupabaseで開発効率とスケーラビリティを確保し、AI推�
 
 | **連携先** | **用途** | **連携方法** |
 | --- | --- | --- |
-| **Rakuco** | 候補者データ取得 | API連携 / CSVインポート |
-| **Stripe** | 将来の課金機能 | Stripe Connect |
+| **Rakuco** | 候補者データ取得 | サービスアカウント経由でのDB参照 / CSVインポート |
+| **Stripe** | 請求・決済管理 | Stripe Invoicing (請求書払い), Checkout (クレカ) |
+> **Note**: Stripe Connectは使用しない。プラットフォームが利用料・手数料を直接徴収するモデルのため。
 
 ---
 
@@ -156,7 +157,10 @@ stateDiagram-v2
     interested --> applied: 事業所が応募実行
     applied --> in_progress: 選考開始
     applied --> declined: 事業所経由で辞退
-    in_progress --> hired: 採用決定
+    in_progress --> offer: 内定 (企業)
+    offer --> accepted: 内定承諾 (事業所)
+    accepted --> hired_pending: 採用報告 (事業所)
+    hired_pending --> hired: 採用確定 (企業承認)
     in_progress --> rejected: 不採用
     in_progress --> declined: 事業所経由で辞退
     hired --> [*]
@@ -164,7 +168,9 @@ stateDiagram-v2
     declined --> [*]
 ```
 
-> **重要**: 利用者は「興味あり」を表明するのみ。「応募」「辞退」は事業所スタッフが利用者と相談の上で実行する。事業所は interested ステータスを経由せずに応募することも可能。
+> **重要**:
+> 1. 利用者は「興味あり」を表明するのみ。「応募」「辞退」は事業所スタッフが利用者と相談の上で実行する。
+> 2. **採用確定の二重確認 (Double Confirmation)**: 事業所が「採用報告」を行った後、企業側が「承認」ボタンを押すことでステータスが確定し、請求対象となる。
 
 ### 5.4 利用者ポータル（User Portal）
 
@@ -179,12 +185,13 @@ stateDiagram-v2
 
 #### 認証方式
 
-**マジックリンク + ID/パスワードの併用方式**を採用。
+**ID/パスワード方式を基本**とする。
+メールアドレスを持たない利用者が多いため、マジックリンクは補助（パスワード忘れ時のリカバリ用など）とする。
 
 | 方式 | 用途 |
 |------|------|
-| **マジックリンク** | 初回登録、パスワード忘れ時 |
-| **ID/パスワード** | 日常的なアクセス（好きなタイミング） |
+| **ID/パスワード** | 基本の認証方式。ブラウザのパスワード保存機能を活用。 |
+| **マジックリンク** | パスワード忘れ時など、メールアドレスを持つ場合の補助手段。 |
 
 #### 設計方針
 
@@ -209,7 +216,9 @@ stateDiagram-v2
 | `scouts` | スカウト | `id`, `enterprise_id`, `candidate_id`, `status`, `message` |
 | `chat_rooms` | チャットルーム | `id`, `scout_id`, `created_at` |
 | `chat_messages` | チャットメッセージ | `id`, `room_id`, `sender_type`, `content` |
-| `users` | システムユーザー | `id`, `email`, `role`, `enterprise_id/facility_id` |
+| `users` | システムユーザー | `id`, `email`, `role`, `facility_id` (事業所紐付け), `enterprise_id` |
+
+> **User ID Scope**: 当面は「事業所に紐づくID」として運用する。将来的な「利用者個人ID（定着支援連携など）」はFuture Scopeとする。
 
 ### 6.2 Row Level Security (RLS)
 
@@ -297,12 +306,11 @@ stateDiagram-v2
 
 ### 9.2 設計方針
 
-- **チャット機能で完結:** 企業担当者の連絡先（電話・メール）は事業所に開示しない
+- **選考開始後の直接連絡:** 厳格には禁止しない（Zoomや電話での調整を許容）
 - **理由:**
-  1. **プラットフォームを介さない取引の防止:** 直接連絡先を開示すると、次回以降はなえみダイレクトを介さずに採用が行われるリスクがある
-  2. 履歴が残り、言った言わないの問題を回避
-  3. プラットフォーム内で一元管理でき、分析・監査対応が可能
-  4. 事業所側の負担軽減（複数企業からの連絡をまとめて管理）
+  1. 事業所側に連絡先を隠すインセンティブがなく、信頼ベースで運用可能
+  2. 緊急時の連絡や面接調整の効率を優先
+  3. ただし、プラットフォーム内チャットの利用を推奨（履歴管理のため）
 
 ### 9.3 緊急時対応
 
@@ -312,31 +320,30 @@ stateDiagram-v2
 
 ## 10. 開発ロードマップ
 
-### Phase 1: MVP（~Q1 2026）
+### Phase 1: Preparation & Dev (2026/02 - 2026/03)
 
 1. **Infrastructure:**
-    - Supabase プロジェクト作成
-    - Vercel デプロイ設定
-    - 基本認証フロー実装
-2. **Core Features:**
-    - 候補者登録・一覧・詳細
-    - スカウト送信・受信・応募フロー
-    - チャット機能
-    - **利用者ポータル（user-portal）**
-3. **Integration:**
-    - Rakuco API連携（候補者データ取得）
+    - Supabase & Vercel Setup
+    - **PDF Processing**: Cloud Run (GCP) 検討 (タイムアウト回避のため)
+2. **Core Features (Prototype -> Alpha):**
+    - 候補者データ登録機能
+    - 管理画面（事業所側・企業側）
 
-### Phase 2: 拡張（Q2 2026）
+### Phase 2: Pre-Open & Data Entry (2026/04 - 2026/05)
 
-- AI候補者レコメンド
-- ダッシュボード・分析機能
-- 通知機能（メール、アプリ内）
+- **事業所側**: データ登録期間 (3月〜4月)
+- **企業側**: 先行公開・閲覧開始 (5月)
+- **認可対応**: 労働局審査・実地調査対応
 
-### Phase 3: スケール（Q3 2026以降）
+### Phase 3: Launch (2026/06)
 
-- 課金機能（Stripe Connect）
-- スマホアプリ化（PWA）
-- 複数事業所管理機能
+- **Service In**: 許可取得次第、マッチング機能（スカウト送信）を解禁
+- **Billing**: 請求書払いフローの確立 (Stripe Invoice)
+
+### Phase 4: Future
+- 定着支援連携
+- 課金機能の自動化
+- スマホアプリ化
 
 ---
 

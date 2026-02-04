@@ -21,7 +21,7 @@ type StatusFilterOption = ScoutStatus | 'all'
 
 const statusFilterOptions: { value: StatusFilterOption; label: string; colorClass: string }[] = [
     { value: 'all', label: '全て', colorClass: 'bg-slate-600' },
-    { value: 'scout_received', label: 'スカウト受信', colorClass: 'bg-blue-500' },
+    { value: 'viewed', label: 'スカウト閲覧', colorClass: 'bg-blue-500' },
     { value: 'in_progress', label: '選考中', colorClass: 'bg-amber-500' },
     { value: 'hired', label: '採用', colorClass: 'bg-emerald-500' },
     { value: 'rejected', label: '辞退/不採用', colorClass: 'bg-slate-400' },

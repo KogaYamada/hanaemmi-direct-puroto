@@ -10,7 +10,7 @@ interface SelectionStatusCardProps {
 }
 
 const HAPPY_PATH: { status: ScoutStatus; label: string }[] = [
-    { status: 'scout_received', label: 'スカウト受信' },
+    { status: 'viewed', label: 'スカウト閲覧' },
     { status: 'in_progress', label: '選考中' },
     { status: 'hired', label: '採用' },
 ]

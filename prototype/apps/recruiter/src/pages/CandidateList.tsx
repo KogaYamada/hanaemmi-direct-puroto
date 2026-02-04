@@ -605,15 +605,6 @@ export default function CandidateList() {
                                             </CardContent>
                                         </Card>
 
-                                        {/* 志望動機 (スタッフ推薦コメントの上に配置) */}
-                                        <Card className="border-slate-200">
-                                            <CardContent className="p-4">
-                                                <h3 className="text-sm font-bold text-slate-700 mb-2">志望動機</h3>
-                                                <p className="text-sm text-slate-600 leading-relaxed italic">
-                                                    "{detailCandidate.motivation}"
-                                                </p>
-                                            </CardContent>
-                                        </Card>
 
                                         {/* Staff Recommendation */}
                                         <Card className="border-0 shadow-lg bg-gradient-to-br from-indigo-50/50 to-purple-50/50 overflow-hidden">

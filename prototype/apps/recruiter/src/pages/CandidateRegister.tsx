@@ -22,7 +22,6 @@ export const CandidateRegister: React.FC = () => {
         prefecture: '', city: '',
         disabilityType: '', disabilityGrade: ''
     })
-    const [motivation, setMotivation] = useState('')
     const [staffComment, setStaffComment] = useState('')
 
     const fileInputRef = useRef<HTMLInputElement>(null)
@@ -277,34 +276,10 @@ export const CandidateRegister: React.FC = () => {
                             </Card>
                         </section>
 
-                        {/* 4. Motivation */}
+                        {/* 3. Staff Recommendation */}
                         <section>
                             <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
                                 <span className="bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm">3</span>
-                                志望動機
-                            </h2>
-                            <Card>
-                                <CardContent className="p-6 space-y-2">
-                                    <div className="flex items-center justify-between">
-                                        <Label>本人の志望動機</Label>
-                                        <Button variant="ghost" size="sm" className="h-6 text-xs text-blue-600 hover:text-blue-700">
-                                            <Wand2 className="w-3 h-3 mr-1" /> AI推敲
-                                        </Button>
-                                    </div>
-                                    <Textarea
-                                        placeholder="本人の言葉で記入してください"
-                                        className="min-h-[120px] text-base"
-                                        value={motivation}
-                                        onChange={e => setMotivation(e.target.value)}
-                                    />
-                                </CardContent>
-                            </Card>
-                        </section>
-
-                        {/* 5. Staff Recommendation */}
-                        <section>
-                            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                                <span className="bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm">4</span>
                                 スタッフ推薦コメント
                             </h2>
                             <Card>
@@ -328,7 +303,7 @@ export const CandidateRegister: React.FC = () => {
                         <div className="flex justify-end gap-4 pt-4 pb-20">
                             <Button variant="outline" size="lg">下書き保存</Button>
                             <Button size="lg" className="bg-blue-600 hover:bg-blue-700 px-8" onClick={() => {
-                                console.log({ basicInfo, motivation, staffComment, uploadedFiles })
+                                console.log({ basicInfo, staffComment, uploadedFiles })
                                 toast.success("求職者情報を登録しました")
                                 navigate('/')
                             }}>

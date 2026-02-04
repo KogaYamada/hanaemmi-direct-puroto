@@ -195,17 +195,9 @@ export default function CandidateEdit() {
                 {/* Motivation & Comment */}
                 <Card>
                     <CardHeader className="pb-4">
-                        <CardTitle className="text-base">志望動機・推薦コメント</CardTitle>
+                        <CardTitle className="text-base">スタッフ推薦コメント</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label>本人の志望動機</Label>
-                            <Textarea
-                                value={formData.motivation}
-                                onChange={e => updateField('motivation', e.target.value)}
-                                className="min-h-[100px]"
-                            />
-                        </div>
                         <div className="space-y-2">
                             <Label>スタッフ推薦コメント</Label>
                             <Textarea

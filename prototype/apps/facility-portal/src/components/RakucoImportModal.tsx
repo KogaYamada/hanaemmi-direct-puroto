@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { rakucoFacilities, rakucoUsers, getUsersByFacility, type RakucoFacility, type RakucoUser } from '@/data/rakucoMock'
+import { rakucoFacilities, getUsersByFacility, type RakucoUser } from '@/data/rakucoMock'
 import { Building2, Users, CheckCircle2, ArrowRight, ArrowLeft, Download, Loader2, Edit, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -120,10 +120,10 @@ export default function RakucoImportModal({ isOpen, onClose, onImportComplete }:
             {[1, 2, 3, 4].map((step) => (
                 <div key={step} className="flex items-center">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${currentStep === step
-                            ? 'bg-emerald-500 text-white'
-                            : currentStep > step
-                                ? 'bg-emerald-100 text-emerald-700'
-                                : 'bg-slate-100 text-slate-400'
+                        ? 'bg-emerald-500 text-white'
+                        : currentStep > step
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-slate-100 text-slate-400'
                         }`}>
                         {currentStep > step ? <CheckCircle2 className="w-4 h-4" /> : step}
                     </div>
@@ -148,8 +148,8 @@ export default function RakucoImportModal({ isOpen, onClose, onImportComplete }:
                         <div
                             key={facility.id}
                             className={`flex items-center space-x-3 p-4 rounded-lg border-2 cursor-pointer transition-colors ${selectedFacilityId === facility.id
-                                    ? 'border-emerald-500 bg-emerald-50'
-                                    : 'border-slate-200 hover:border-slate-300'
+                                ? 'border-emerald-500 bg-emerald-50'
+                                : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             onClick={() => setSelectedFacilityId(facility.id)}
                         >
@@ -189,8 +189,8 @@ export default function RakucoImportModal({ isOpen, onClose, onImportComplete }:
                     <div
                         key={user.id}
                         className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${selectedUserIds.has(user.id)
-                                ? 'border-emerald-500 bg-emerald-50'
-                                : 'border-slate-200 hover:border-slate-300'
+                            ? 'border-emerald-500 bg-emerald-50'
+                            : 'border-slate-200 hover:border-slate-300'
                             }`}
                         onClick={() => toggleUserSelection(user.id)}
                     >
@@ -207,9 +207,9 @@ export default function RakucoImportModal({ isOpen, onClose, onImportComplete }:
                             </div>
                             <div className="flex items-center gap-2 mt-1">
                                 <Badge variant="secondary" className={`text-xs ${user.disabilityType === '精神障害' ? 'bg-purple-50 text-purple-700' :
-                                        user.disabilityType === '発達障害' ? 'bg-amber-50 text-amber-700' :
-                                            user.disabilityType === '身体障害' ? 'bg-blue-50 text-blue-700' :
-                                                'bg-emerald-50 text-emerald-700'
+                                    user.disabilityType === '発達障害' ? 'bg-amber-50 text-amber-700' :
+                                        user.disabilityType === '身体障害' ? 'bg-blue-50 text-blue-700' :
+                                            'bg-emerald-50 text-emerald-700'
                                     }`}>
                                     {user.disabilityType}
                                 </Badge>

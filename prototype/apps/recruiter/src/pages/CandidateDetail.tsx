@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { candidates, getAnonymousName, getAnonymousInitial, getAnonymousLocation, anonymizeCompanyName, anonymizeStaffComment, type Candidate } from '@/data/candidates'
+import { candidates, getAnonymousName, getAnonymousInitial, getAnonymousLocation, anonymizeCompanyName, anonymizeStaffComment } from '@/data/candidates'
 import { MapPin, Briefcase, Clock, DollarSign, Train, FileText, CheckCircle2, AlertTriangle, Heart, User, Quote, Star, AlertCircle, ArrowLeft, Send, X } from 'lucide-react'
 import { toast } from "sonner"
 import { useState } from 'react'
@@ -190,13 +190,7 @@ export default function CandidateDetail() {
                                         </div>
                                     </div>
 
-                                    {/* Motivation */}
-                                    <div>
-                                        <h3 className="text-sm font-semibold text-slate-500 mb-2">志望動機</h3>
-                                        <p className="text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100 italic">
-                                            "{candidate.motivation}"
-                                        </p>
-                                    </div>
+
                                 </CardContent>
                             </Card>
                         </section>
